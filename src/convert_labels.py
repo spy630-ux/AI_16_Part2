@@ -6,10 +6,29 @@ import random
 import shutil
 from collections import defaultdict
 from pathlib import Path
+import kagglehub
 
+# Download latest version
+path = kagglehub.competition_download('ai-16-object-detection')
+
+print("Path to competition files:", path)
 # 원본 라벨 오타 수동 수정 (이미지로 직접 확인한 것만): (file_name, category_id) → [x, y, w, h]
 BBOX_FIXES = {
     ('K-003351-016262-018357_0_2_0_2_75_000_200.png', 18357): [567, 625, 311, 315],  # 원본 x=6567 (이미지 너비 976 초과)
+    # 중복 박스: 다른 알약 좌표가 복사돼 있던 것을 이미지 보고 다시 그림 (src/label_restore.py, 2026-12-09)
+    ('K-001900-016548-019607-033009_0_2_0_2_70_000_200.png', 16548): [95, 856, 244, 249],
+    ('K-003351-020238-031863_0_2_0_2_70_000_200.png', 20238): [586, 287, 219, 223],
+}
+
+# 라벨 누락 복구: 사진엔 있는데 박스가 없던 알약 (src/label_restore.py, 2026-12-09). val 조합 2장은 val 유지를 위해 보류
+BBOX_ADDS = {
+    ('K-003351-013900-021325_0_2_0_2_70_000_200.png', 3351): [384, 834, 185, 191],
+    ('K-003351-013900-036637_0_2_0_2_70_000_200.png', 3351): [428, 866, 189, 191],
+    ('K-003351-020014-022074_0_2_0_2_90_000_200.png', 20014): [55, 716, 329, 327],
+    ('K-003351-021325-032310_0_2_0_2_90_000_200.png', 32310): [577, 814, 372, 254],
+    ('K-003351-033880-038162_0_2_0_2_75_000_200.png', 33880): [67, 593, 293, 429],
+    ('K-003351-035206-041768_0_2_0_2_70_000_200.png', 3351): [449, 867, 194, 204],
+    ('K-003544-004543-012247-016548_0_2_0_2_90_000_200.png', 4543): [632, 189, 206, 208],
 }
 
 
@@ -25,6 +44,8 @@ def load_annotations(ann_dir):
             assert item_seqs.setdefault(a['category_id'], str(img['item_seq'])) == str(img['item_seq']), f'item_seq 불일치: {f}'
         rec['boxes'] += [(a['category_id'], *BBOX_FIXES.get((img['file_name'], a['category_id']), a['bbox']))
                          for a in d['annotations']]
+    for (fn, cid), bbox in BBOX_ADDS.items():
+        images[fn]['boxes'].append((cid, *bbox))
     return images, names, item_seqs
 
 
