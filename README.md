@@ -7,7 +7,7 @@
 코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
 2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
 
-[![오늘의 팀 진행 현황](assets/notices/today-button.svg)](NOTI_TODAY.md)
+[![오늘의 팀 진행 현황](assets/02_notices/today-button.svg)](NOTI_TODAY.md)
 
 [프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할)
 

@@ -6,11 +6,11 @@
 
 [프로젝트 소개](README.md) · [팀 Notion](https://app.notion.com/p/173ec96f44898336b148018951983a11) · [실험 로그](experiments/log.csv)
 
-![학습 데이터 재정비 — 오늘의 우선순위](assets/notices/overview.webp)
+![학습 데이터 재정비 — 오늘의 우선순위](assets/02_notices/overview.webp)
 
-![팀의 병렬 작업 현황](assets/notices/roadmap.webp)
+![팀의 병렬 작업 현황](assets/02_notices/roadmap.webp)
 
-![검증 및 다음 단계](assets/notices/experiment-status.webp)
+![검증 및 다음 단계](assets/02_notices/experiment-status.webp)
 
 ## 현재까지 확인한 내용
 
@@ -59,7 +59,7 @@
 <summary>현황판 갱신 방법</summary>
 
 - 원본 업무·실험 기록을 먼저 갱신합니다.
-- `assets/notices/overview.webp`, `assets/notices/roadmap.webp`, `assets/notices/experiment-status.webp`는 파일명과 경로를 유지하고 이미지 내용만 교체합니다.
+- `assets/02_notices/overview.webp`, `assets/02_notices/roadmap.webp`, `assets/02_notices/experiment-status.webp`는 파일명과 경로를 유지하고 이미지 내용만 교체합니다.
 - 기준일·시간 및 상세 근거를 같은 시점으로 갱신합니다. 자동 동기화되는 문서는 아닙니다.
 - PR을 통해 리뷰받고 병합합니다.
 

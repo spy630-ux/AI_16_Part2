@@ -19,7 +19,7 @@ PR #37·#39 이후 기능별로 정리된 소스를 실행 단계 순서로 재�
 | configs/ | 설정 | 모델/실험의 재현 가능한 설정 파일 |
 | splits/ | 분할 | 표준 train/val 분할 목록과 클래스 매핑 |
 | submissions/ | 제출 | Kaggle 제출 CSV |
-| assets/ | 리소스 | 프로젝트에서 사용하는 작은 정적 자료 |
+| assets/ | 리소스 | 의약품 사전 및 문서용 이미지 ([안내](../assets/README.md)) |
 | android/ | 앱 | Android 앱 코드 및 설정 |
 
 주의: `src/s01_data/`는 소스 코드 폴더입니다. 실제 이미지/라벨 데이터는 루트 `data/`에 두고 Git에 올리지 않습니다. 체크포인트/ZIP/대용량 산출물은 팀 Drive에 유지합니다.
