@@ -7,6 +7,8 @@
 코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
 2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
 
+[![오늘의 팀 진행 현황](assets/notices/today-button.svg)](NOTI_TODAY.md)
+
 [프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할)
 
 </div>
@@ -16,6 +18,51 @@
 | **56종** | **최대 4개** | **34장** | **2,495장** |
 
 > 합성 데이터는 패키지 등록 상태이며, 육안 검수·학습 사용 승인·대회 규정 검증은 완료되지 않았습니다.
+
+## 팀 작업 가이드
+
+> 작업하기 전에 [오늘의 팀 현황](NOTI_TODAY.md)과 [협업 규칙](CONTRIBUTING.md)을 먼저 확인하세요.
+
+**작업 순서:** 최신 main 확인 → 작업 브랜치 생성 → 기능별 폴더에서 작업 → 커밋·Push → PR 작성 및 팀원 리뷰 → Merge
+
+```bash
+# 기존 변경 파일은 먼저 커밋하거나 안전하게 백업합니다.
+git switch main
+git pull --ff-only origin main
+git switch -c exp/your-task
+# 작업 및 검증 후 변경 파일만 git add
+git commit -m "exp(model): 실험 내용"
+git push -u origin HEAD
+```
+
+### 어떤 폴더에 올리면 되나요?
+
+| 작업 내용 | 저장 위치 |
+| --- | --- |
+| 데이터 다운로드 · 라벨 정제 · 분할 | [`src/data/`](src/data/) |
+| 합성 · 증강 · 데이터 검수 코드 | [`src/data_aug/`](src/data_aug/) |
+| 모델 정의 · 학습 · 분류기 | [`src/models/`](src/models/) |
+| 평가 · 지표 · 결과 시각화 코드 | [`src/evaluation/`](src/evaluation/) |
+| 추론 · 후처리 · 제출 생성 코드 | [`src/inference/`](src/inference/) |
+| ONNX 변환 · 의약품 사전 · 앱 | [`src/deployment/`](src/deployment/) · [`src/drug_db/`](src/drug_db/) · [`android/`](android/) |
+| 데이터 버전 명세 · 분할 · 설정 | [`datasets/`](datasets/) · [`splits/`](splits/) · [`configs/`](configs/) |
+| 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
+
+- 새 Python 파일은 기능에 맞는 폴더에 `snake_case.py`로 저장하고, 같은 역할의 코드를 중복 생성하지 않습니다.
+- 실제 데이터, ZIP, 가중치, 대용량 산출물 및 인증정보는 GitHub에 올리지 않습니다. 데이터 버전과 보관 위치를 기록합니다.
+- 폴더를 이동하거나 새 최상위 폴더를 만들기 전 팀에 공유하고 관련 import·실행 경로를 확인합니다. [상세 경로 안내](docs/repository-structure.md)
+
+### PR 제출 전 확인
+
+- [ ] 작업 유형 · 변경 목적 · 변경 내용을 작성했나요?
+- [ ] 변경 파일이 적절한 폴더에 있으며 관련 없는 파일을 제외했나요?
+- [ ] 검증한 내용과 미검증 사항을 적었나요? (해당 시)
+- [ ] 실험인 경우 EXP 번호 · 데이터 버전 · 평가 결과를 [실험 로그](experiments/log.csv)에 기록했나요?
+- [ ] 다른 팀원에게 리뷰를 요청했나요?
+
+일반 문서·폴더 정리에는 실험 정보가 필수가 아닙니다. [PR 작성 양식](.github/pull_request_template.md) · [전체 협업 규칙](CONTRIBUTING.md)
+
+---
 
 ## 프로젝트 소개
 
@@ -34,6 +81,7 @@
 
 | 문서 | 내용 |
 | --- | --- |
+| [오늘의 팀 현황](NOTI_TODAY.md) | 오늘의 작업 · 진행 상황 · 다음 액션 |
 | [팀 Notion](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11) | 팀 일정 · 업무 · 의사결정 |
 | [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
 | [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
@@ -83,9 +131,9 @@
 | YOLO | **EXP-020** | DATA-V1 | — | 대기 | ResNet18 분류기 5개 확률 평균, 5-fold 분류 정확도 0.993 (탐지 mAP와 별개) |
 | SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
 | Faster R-CNN | **EXP-201** | DATA-V1 | 0.9704 | — | 고해상도 Faster R-CNN v2 학습 |
-| Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.9537 (확인 필요) | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
+| Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.72416 | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
 
-최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-020 이전 YOLO 실험 중 점수가 기록된 최신 실험인 EXP-016은 Val 0.9852, Kaggle 0.73688입니다. EXP-301의 Kaggle 값은 로그에 기재된 수치이며 실제 제출 결과 확인이 필요합니다.
+최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-020 이전 YOLO 실험 중 점수가 기록된 최신 실험인 EXP-016은 Val 0.9852, Kaggle 0.73688입니다. EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
 
 <details>
 <summary>이전 주요 실험 기록</summary>
@@ -199,7 +247,6 @@ AI_16_Part2/
 ├── datasets/      # 데이터 버전 인덱스 · 검수 기록
 ├── docs/          # 기술 및 협업 안내
 ├── experiments/   # 실험 로그 · 결과 · 시각 자료
-├── notebooks/     # 개인 실험용 노트북 공간
 ├── splits/        # 표준 분할 · 클래스 매핑
 ├── src/
 │   ├── data/      # 데이터 다운로드 · 정제 · 분할
@@ -211,6 +258,7 @@ AI_16_Part2/
 │   └── drug_db/   # 의약품 정보 수집 · 가공
 ├── submissions/   # Kaggle 제출 CSV
 ├── CONTRIBUTING.md
+├── NOTI_TODAY.md  # 팀 진행 현황판
 ├── requirements.txt
 └── README.md
 ```
@@ -244,7 +292,7 @@ Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 
 - 최신 main을 기준으로 브랜치를 생성하고 PR을 통해 병합합니다. 팀 규칙은 다른 팀원 1명 이상 리뷰입니다.
 - 브랜치: `영역/작업명` (예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`).
 - 커밋: `type(scope): 변경 목적` (예: `feat(data): 라벨을 YOLO 형식으로 변환`).
-- 개인 실험 노트북은 동시에 수정하지 않으며 공통 코드는 `src/`로 관리합니다.
+- 공통 코드는 `src/`로 관리합니다.
 - 변경 내용, 검증 기록, 미확인 사항은 PR에 남깁니다.
 
 [상세 기여 가이드](CONTRIBUTING.md) · [PR 템플릿](.github/pull_request_template.md)
