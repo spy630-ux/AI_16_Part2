@@ -90,9 +90,19 @@ PR #37·#39 이후 기능별로 정리된 소스를 실행 단계 순서로 재�
 - 기존 DATA-V1/V2/V2.1 Git 태그 및 당시 실험 기록은 이전 경로를 그대로 보존합니다. 이전 태그의 재현 명령은 당시 경로를 사용합니다.
 - 이전 브랜치 또는 팀원 로컬 스크립트가 옛 경로를 참조하는 경우 위 표를 참고해 수정해야 합니다.
 
+## 추가 병합된 분류기 코드 (PR #49)
+
+| 팀원 작업 브랜치의 이전 경로 | 현재 경로 |
+|---|---|
+| `src/pill_cls.py` | [src/s03_models/pill_cls.py](../src/s03_models/pill_cls.py) |
+| `experiments/cls_postproc.py` | [src/s05_inference/cls_postproc.py](../src/s05_inference/cls_postproc.py) |
+
+분류기 CV는 `cv --group`으로 같은 조합의 사진을 동일 fold에 할당합니다. EXP-018 결과와 EXP-021 기록도 함께 반영하되 다른 신규 실험 로그는 유지합니다. 과거 후처리 재현에 필요한 V1 백업 이미지/라벨 및 EXP-010 제출 CSV는 실행 환경에서 별도 준비해야 합니다.
+
 ## 이번 단계별 폴더 변경 검증
 
-- 전체 Python 46개 AST 파싱, 기존 파일 46개 보존, 새 모듈 경로 및 SSD 동적 로딩 경로 확인.
+- 최초 구조 변경 시 전체 Python 46개 AST 파싱, 기존 파일 46개 보존, 새 모듈 경로 및 SSD 동적 로딩 경로 확인. PR #49 관련 2개 소스 추가 후 Python 48개 AST 파싱 통과.
+- 분류기 CV 함수는 합성 fixture와 stub 분류기를 사용하여 기본 이미지 fold 순서 유지, 조합 단위 그룹 격리 및 모든 객체의 1회 검증 할당을 확인했습니다. 실제 GPU 학습과 정확도 독립 재현은 미실시.
 - 증강 Python 20개 import, 레거시를 제외한 18개 증강 CLI `--help` 실행, 라벨 변환 CLI `--help` 통과.
 - 기존 splits 5개 파일 및 DATA-V3의 QC·패키지 메타데이터 바이트 동일.
 - 실제 학습, 원본/합성 이미지 생성, SAM 실행, GPU 평가, ONNX export 및 제출 재생성은 미검증. 평가 selftest는 pycocotools와 실제 입력이 없어 실행하지 못했습니다.

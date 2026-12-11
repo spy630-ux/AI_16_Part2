@@ -120,7 +120,7 @@ git push -u origin HEAD
 
 | 실험 번호 범위 | 모델 계열 | 예시 |
 | --- | --- | --- |
-| `EXP-0XX` | YOLO | EXP-001, EXP-020 |
+| `EXP-0XX` | YOLO | EXP-001, EXP-021 |
 | `EXP-1XX` | SSDLite320 | EXP-101, EXP-105 |
 | `EXP-2XX` | Faster R-CNN | EXP-201 |
 | `EXP-3XX` | Cascade R-CNN | EXP-301 |
@@ -129,7 +129,7 @@ git push -u origin HEAD
 
 | 모델 계열 | 최신 실험 | 데이터 | Val mAP75–95 | Kaggle | 주요 변경 및 결과 |
 | --- | --- | --- | ---: | ---: | --- |
-| YOLO | **EXP-020** | DATA-V1 | — | 대기 | ResNet18 분류기 5개 확률 평균, 5-fold 분류 정확도 0.993 (탐지 mAP와 별개) |
+| YOLO | **EXP-021** | DATA-V1+V3 | 0.9898 | 대기 | ResNet18 분류기 학습에 합성 train 객체 6,720개 추가 (기존 로그 기록 기준) |
 | SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
 | Faster R-CNN | **EXP-201** | DATA-V1 | 0.9704 | — | 고해상도 Faster R-CNN v2 학습 |
 | Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.72416 | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
@@ -202,6 +202,8 @@ python src/s01_data/make_coco_splits.py
 | 모델 / 작업 | 코드 |
 | --- | --- |
 | YOLO 학습 | [train_yolo.py](src/s03_models/train_yolo.py) |
+| YOLO + ResNet18 분류기 | [pill_cls.py](src/s03_models/pill_cls.py) |
+| 분류 후보 후처리 | [cls_postproc.py](src/s05_inference/cls_postproc.py) |
 | SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/s03_models/ssdlite_320.py) · [train_ssd_syn.py](src/s03_models/train_ssd_syn.py) |
 | Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/s03_models/train_faster_rcnn_v2.py) |
 | YOLO 테스트 예측 | [predict_yolo_test.py](src/s05_inference/predict_yolo_test.py) |
