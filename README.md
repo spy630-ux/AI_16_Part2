@@ -45,7 +45,7 @@ git push -u origin HEAD
 | 평가 · 지표 · 결과 시각화 코드 | [`src/s04_evaluation/`](src/s04_evaluation/) |
 | 추론 · 후처리 · 제출 생성 코드 | [`src/s05_inference/`](src/s05_inference/) |
 | ONNX 변환 · 의약품 사전 · 앱 | [`src/s06_deployment/`](src/s06_deployment/) · [`src/s07_drug_db/`](src/s07_drug_db/) · [`android/`](android/) |
-| 데이터 버전 명세 · 분할 · 설정 | [`datasets/`](datasets/) · [`splits/`](splits/) · [`configs/`](configs/) |
+| 데이터 버전 명세 · 분할 | [`datasets/`](datasets/) · [`splits/`](splits/) |
 | 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
 
 - 새 Python 파일은 기능에 맞는 폴더에 `snake_case.py`로 저장하고, 같은 역할의 코드를 중복 생성하지 않습니다.
@@ -243,7 +243,6 @@ git switch main
 AI_16_Part2/
 ├── android/       # 모바일 앱 · 온디바이스 추론
 ├── assets/        # 의약품 정보 및 정적 리소스
-├── configs/       # 실험 설정
 ├── datasets/      # 데이터 버전 인덱스 · 검수 기록
 ├── docs/          # 기술 및 협업 안내
 ├── experiments/   # 실험 로그 · 결과 · 시각 자료

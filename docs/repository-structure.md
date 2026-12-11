@@ -16,7 +16,6 @@ PR #37·#39 이후 기능별로 정리된 소스를 실행 단계 순서로 재�
 | datasets/ | 데이터 버전 | DATA-V3 등의 명세, 검수 기록, SHA256 (실제 데이터 제외) |
 | docs/ | 문서 | 기술 문서, 의사결정, 실행 안내 |
 | experiments/ | 실험 | EXP별 실험 기록·결과·그래프 |
-| configs/ | 설정 | 모델/실험의 재현 가능한 설정 파일 |
 | splits/ | 분할 | 표준 train/val 분할 목록과 클래스 매핑 |
 | submissions/ | 제출 | Kaggle 제출 CSV |
 | assets/ | 리소스 | 의약품 사전 및 문서용 이미지 ([안내](../assets/README.md)) |
