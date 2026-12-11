@@ -3,7 +3,7 @@
 - 날짜: 2026-12-11
 - 담당: 박삼호 (Model Architect)
 - 기준: EXP-201 (Faster R-CNN v2), 비교 기준 제출: EXP-105
-- 코드: [`src/models/train_frcnn_v3.py`](../../src/models/train_frcnn_v3.py), 제출 파일: [`src/inference/make_submission_exp203.py`](../../src/inference/make_submission_exp203.py)
+- 코드: [`src/s03_models/train_frcnn_v3.py`](../../src/s03_models/train_frcnn_v3.py), 제출 파일: [`src/s05_inference/make_submission_exp203.py`](../../src/s05_inference/make_submission_exp203.py)
 
 ## 바꾼 것
 알약의 위치만 찾는 1클래스 검출기(fasterrcnn_mobilenet_v3_large_fpn)를 따로 학습하고, 종류는 다른 모델이 정한다. 박스 정확도(IoU 0.75~0.95)와 종류 판정을 나눠서 각각 개선하려는 목적이다.
@@ -13,7 +13,7 @@
 - 원본 Colab 코드에서 고친 점
   - 앵커 인자 중복으로 모델 생성이 멈추던 오류 수정 (사전학습 모델 생성 후 앵커와 RPN 헤드만 교체)
   - 증강: 180도 자유 회전, 원근, 렌즈 왜곡은 박스를 헐겁게 만들어 제거. 뒤집기, 90도 회전, 15도 이내 회전, 색, 노이즈만 사용
-  - best 기준: recall@0.5 대신 실제 val mAP75-95(클래스 무관, `src/evaluation/evaluate.py`)
+  - best 기준: recall@0.5 대신 실제 val mAP75-95(클래스 무관, `src/s04_evaluation/evaluate.py`)
 - 60에폭, batch 4, AdamW + warmup/cosine, 시드 42
 
 ## 결과

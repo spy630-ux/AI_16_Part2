@@ -35,9 +35,12 @@
 - `test(eval): add regression checks`
 - `chore(repo): update ignore rules`
 
+커밋 제목은 한 줄의 변경 목적을 중심으로 작성합니다. 실험 ID는 포함할 수 있지만, 점수·학습 세부 조건·담당자 등은 커밋 본문 또는 실험 기록에 남깁니다.
+
 허용 type: feat, fix, exp, docs, refactor, test, chore, submit. GitHub 자동 생성 merge commit 및 이미 공유된 기록은 그대로 둡니다.
 
 Python 파일·함수: snake_case, 클래스: PascalCase, 상수: UPPER_SNAKE_CASE. 파일명에 공백, 괄호, '+', '최종본', 개인 이름 대신 역할과 기능을 사용합니다. 기존 경로를 변경할 때는 이전→새 경로 표, 참조 수정, 실행 검증 및 팀원 공지가 필요합니다.
+실행 단계 폴더는 `sNN_기능명` 형식(Python import 가능)을 사용합니다. [소스 구조](src/README.md)를 참고합니다.
 실험 ID: EXP-xxx, 데이터 버전: DATA-Vx 또는 명시된 변형명. 기존 ID/태그는 유지합니다.
 
 ## 검증과 데이터

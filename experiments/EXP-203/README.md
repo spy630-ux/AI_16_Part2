@@ -3,7 +3,7 @@
 - 날짜: 2026-12-11
 - 담당: 박삼호 (Model Architect)
 - 기준: EXP-202 (박스는 그대로, 종류 판정만 변경)
-- 코드: [`src/models/train_embedder_v1.py`](../../src/models/train_embedder_v1.py), [`src/data/build_pill_catalog.py`](../../src/data/build_pill_catalog.py), 제출 파일: [`src/inference/make_submission_exp203.py`](../../src/inference/make_submission_exp203.py)
+- 코드: [`src/s03_models/train_embedder_v1.py`](../../src/s03_models/train_embedder_v1.py), [`src/s01_data/build_pill_catalog.py`](../../src/s01_data/build_pill_catalog.py), 제출 파일: [`src/s05_inference/make_submission_exp203.py`](../../src/s05_inference/make_submission_exp203.py)
 
 ## 바꾼 것
 EXP-202가 찾은 박스를 잘라 256차원 벡터로 바꾸고, 대회 56종 사전에서 가장 가까운 약을 종류로 정한다.

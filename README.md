@@ -7,7 +7,7 @@
 코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
 2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
 
-[![오늘의 팀 진행 현황](assets/notices/today-button.svg)](NOTI_TODAY.md)
+[![오늘의 팀 진행 현황](assets/02_notices/today-button.svg)](NOTI_TODAY.md)
 
 [프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할)
 
@@ -39,13 +39,14 @@ git push -u origin HEAD
 
 | 작업 내용 | 저장 위치 |
 | --- | --- |
-| 데이터 다운로드 · 라벨 정제 · 분할 | [`src/data/`](src/data/) |
-| 합성 · 증강 · 데이터 검수 코드 | [`src/data_aug/`](src/data_aug/) |
-| 모델 정의 · 학습 · 분류기 | [`src/models/`](src/models/) |
-| 평가 · 지표 · 결과 시각화 코드 | [`src/evaluation/`](src/evaluation/) |
-| 추론 · 후처리 · 제출 생성 코드 | [`src/inference/`](src/inference/) |
-| ONNX 변환 · 의약품 사전 · 앱 | [`src/deployment/`](src/deployment/) · [`src/drug_db/`](src/drug_db/) · [`android/`](android/) |
-| 데이터 버전 명세 · 분할 · 설정 | [`datasets/`](datasets/) · [`splits/`](splits/) · [`configs/`](configs/) |
+| 데이터 다운로드 · 라벨 정제 · 분할 | [`src/s01_data/`](src/s01_data/) |
+| 합성 · 증강 · 데이터 검수 코드 | [`src/s02_data_aug/`](src/s02_data_aug/) |
+| 모델 정의 · 학습 · 분류기 | [`src/s03_models/`](src/s03_models/) |
+| 평가 · 지표 · 결과 시각화 코드 | [`src/s04_evaluation/`](src/s04_evaluation/) |
+| 추론 · 후처리 · 제출 생성 코드 | [`src/s05_inference/`](src/s05_inference/) |
+| ONNX 변환 · 의약품 사전 | [`src/s06_deployment/`](src/s06_deployment/) · [`src/s07_drug_db/`](src/s07_drug_db/) |
+| Android 앱 개발 | [별도 개발 브랜치](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) |
+| 데이터 버전 명세 · 분할 | [`datasets/`](datasets/) · [`splits/`](splits/) |
 | 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
 
 - 새 Python 파일은 기능에 맞는 폴더에 `snake_case.py`로 저장하고, 같은 역할의 코드를 중복 생성하지 않습니다.
@@ -86,7 +87,7 @@ git push -u origin HEAD
 | [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
 | [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
 | [Kaggle 제출 파일](submissions/) | 제출 CSV 및 후처리 결과 |
-| [Android 앱](android/README.md) | 모바일 추론 · 빌드 안내 |
+| [Android 앱](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) | 별도 개발 브랜치 · 모바일 추론 및 빌드 안내 |
 | [협업 규칙](CONTRIBUTING.md) · [저장소 구조](docs/repository-structure.md) | 브랜치 · PR · 경로 이전 안내 |
 
 ## 데이터 버전
@@ -105,7 +106,7 @@ git push -u origin HEAD
 - 패키저 무결성 보고값 PASS, 표본 검수 0/162 및 전체 육안 검수 미완료(2026-12-10 패키징 보고서 기준).
 - 학습 사용 및 외부 데이터 대회 규정 승인 여부는 미확정입니다. 기존 실험 기록은 승인 자체를 의미하지 않습니다.
 
-[데이터 인덱스](datasets/README.md) · [검수 상태 및 SHA256](datasets/DATA-V3-AUG150/README.md) · [증강 코드](src/data_aug/)
+[데이터 인덱스](datasets/README.md) · [검수 상태 및 SHA256](datasets/DATA-V3-AUG150/README.md) · [증강 코드](src/s02_data_aug/)
 
 실제 데이터 ZIP·가중치·실행 산출물은 팀 공유 Drive에 보관합니다. 접근 경로는 팀 Notion을 참고하세요.
 
@@ -119,7 +120,7 @@ git push -u origin HEAD
 
 | 실험 번호 범위 | 모델 계열 | 예시 |
 | --- | --- | --- |
-| `EXP-0XX` | YOLO | EXP-001, EXP-020 |
+| `EXP-0XX` | YOLO | EXP-001, EXP-022 |
 | `EXP-1XX` | SSDLite320 | EXP-101, EXP-105 |
 | `EXP-2XX` | Faster R-CNN | EXP-201 |
 | `EXP-3XX` | Cascade R-CNN | EXP-301 |
@@ -128,12 +129,12 @@ git push -u origin HEAD
 
 | 모델 계열 | 최신 실험 | 데이터 | Val mAP75–95 | Kaggle | 주요 변경 및 결과 |
 | --- | --- | --- | ---: | ---: | --- |
-| YOLO | **EXP-020** | DATA-V1 | — | 대기 | ResNet18 분류기 5개 확률 평균, 5-fold 분류 정확도 0.993 (탐지 mAP와 별개) |
+| YOLO | **EXP-022** | DATA-V2.1 + AI Hub 10종 | 0.9870 | 0.83703 | 56→66종 분류기, 실제 crop 2,880장 추가 및 라벨 3박스 보정 |
 | SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
-| Faster R-CNN | **EXP-201** | DATA-V1 | 0.9704 | — | 고해상도 Faster R-CNN v2 학습 |
-| Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.72416 | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
+| Faster R-CNN | **EXP-203** | DATA-V2.1 + AUG150 + 식약처 | 0.9722 | — | Faster R-CNN 박스 + ResNet34 임베딩 분류 |
+| Cascade R-CNN | **EXP-304** | DATA-V3 | 0.4073 (실제 val) | — | 합성 val 성능과 실제 val 성능의 격차 확인 |
 
-최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-020 이전 YOLO 실험 중 점수가 기록된 최신 실험인 EXP-016은 Val 0.9852, Kaggle 0.73688입니다. EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
+최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-022의 0.83703은 팀원 보고값이며 기존 표준 val에는 신규 10종이 포함되지 않습니다. [상세 실험](experiments/aihub_ood_classes.md). EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
 
 <details>
 <summary>이전 주요 실험 기록</summary>
@@ -145,6 +146,9 @@ git push -u origin HEAD
 | EXP-102 | SSDLite320 독립 재현 | DATA-V1 | 0.8358 | — |
 | EXP-104 | SSDLite320 + 합성 데이터 | DATA-V2.1 + AUG150 | 0.8348 | — |
 | EXP-201 | Faster R-CNN | DATA-V1 | 0.9704 | — |
+| EXP-021 | YOLO11s + ResNet18 | DATA-V1+V3 | 0.9898 | 대기 |
+| EXP-302 | Cascade R-CNN | DATA-V2 | 0.9777 | — |
+| EXP-303 | Cascade R-CNN | DATA-V2 | 0.9671 | — |
 
 위 표는 [실험 로그](experiments/log.csv)에 기록된 대표 사례이며 독립 재검증한 결과나 최종 순위가 아닙니다. EXP-301은 검증 이미지 35장 및 데이터 버전 미확인 기록이므로 표준 val 비교에서 제외했습니다. EXP-104의 동일 제출 후처리 val 점수는 0.8262로 별도 기록되어 있습니다.
 
@@ -173,7 +177,7 @@ pip install -r requirements.txt
 1. 팀 Notion에 안내된 Drive에서 `train_data.zip`, `test_images.zip`을 받습니다.
 2. 프로젝트 루트의 `data/`에 압축을 해제합니다.
 3. `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
-4. Colab 등 Drive 사용이 어려운 환경에서는 `python src/data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/data/convert_labels.py --data <받은 경로>`에 전달합니다.
+4. Colab 등 Drive 사용이 어려운 환경에서는 `python src/s01_data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/s01_data/convert_labels.py --data <받은 경로>`에 전달합니다.
 
 ```text
 data/
@@ -187,8 +191,8 @@ data/
 모든 Python 명령은 **저장소 루트**에서 실행합니다.
 
 ```bash
-python src/data/convert_labels.py
-python src/data/make_coco_splits.py
+python src/s01_data/convert_labels.py
+python src/s01_data/make_coco_splits.py
 ```
 
 - YOLO 학습용 `data/yolo/`, 평가용 `data/coco_clean/`, COCO 분할 `data/splits/` 생성.
@@ -200,23 +204,26 @@ python src/data/make_coco_splits.py
 
 | 모델 / 작업 | 코드 |
 | --- | --- |
-| YOLO 학습 | [train_yolo.py](src/models/train_yolo.py) |
-| SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/models/ssdlite_320.py) · [train_ssd_syn.py](src/models/train_ssd_syn.py) |
-| Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/models/train_faster_rcnn_v2.py) |
-| YOLO 테스트 예측 | [predict_yolo_test.py](src/inference/predict_yolo_test.py) |
-| SSD 검증 예측 | [eval_val_submission.py](src/evaluation/eval_val_submission.py) |
-| 제출 CSV 생성 | [make_submission.py](src/inference/make_submission.py) |
-| ONNX 변환 | [export_ssdlite_onnx.py](src/deployment/export_ssdlite_onnx.py) |
+| YOLO 학습 | [train_yolo.py](src/s03_models/train_yolo.py) |
+| YOLO + ResNet18 분류기 (56/66종) | [pill_cls.py](src/s03_models/pill_cls.py) |
+| AI Hub 실제 알약 crop 추출 | [aihub_crops.py](src/s02_data_aug/s01_crops/aihub_crops.py) |
+| 분류 후보 후처리 | [cls_postproc.py](src/s05_inference/cls_postproc.py) |
+| SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/s03_models/ssdlite_320.py) · [train_ssd_syn.py](src/s03_models/train_ssd_syn.py) |
+| Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/s03_models/train_faster_rcnn_v2.py) |
+| YOLO 테스트 예측 | [predict_yolo_test.py](src/s05_inference/predict_yolo_test.py) |
+| SSD 검증 예측 | [eval_val_submission.py](src/s04_evaluation/eval_val_submission.py) |
+| 제출 CSV 생성 | [make_submission.py](src/s05_inference/make_submission.py) |
+| ONNX 변환 | [export_ssdlite_onnx.py](src/s06_deployment/export_ssdlite_onnx.py) |
 
 모델별 환경과 인자가 다르므로 각 스크립트 및 해당 EXP 기록을 확인합니다.
 
 ### 5. 평가 및 제출 검사
 
 ```bash
-python src/evaluation/evaluate.py selftest
-python src/evaluation/eval_val_submission.py --weights <가중치>
-python src/evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv
-python src/evaluation/evaluate.py check --sub submissions/sub.csv
+python src/s04_evaluation/evaluate.py selftest
+python src/s04_evaluation/eval_val_submission.py --weights <가중치>
+python src/s04_evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv
+python src/s04_evaluation/evaluate.py check --sub submissions/sub.csv
 ```
 
 `<가중치>` 및 CSV 파일명은 실제 경로로 대체합니다. Kaggle 제출 전 형식 검사를 수행합니다.
@@ -241,21 +248,19 @@ git switch main
 
 ```text
 AI_16_Part2/
-├── android/       # 모바일 앱 · 온디바이스 추론
 ├── assets/        # 의약품 정보 및 정적 리소스
-├── configs/       # 실험 설정
 ├── datasets/      # 데이터 버전 인덱스 · 검수 기록
 ├── docs/          # 기술 및 협업 안내
 ├── experiments/   # 실험 로그 · 결과 · 시각 자료
 ├── splits/        # 표준 분할 · 클래스 매핑
 ├── src/
-│   ├── data/      # 데이터 다운로드 · 정제 · 분할
-│   ├── data_aug/  # 데이터 증강 · 합성 · QC
-│   ├── models/    # 모델 정의 · 학습
-│   ├── evaluation/# 평가 · 검증
-│   ├── inference/ # 추론 · 제출
-│   ├── deployment/# ONNX 변환
-│   └── drug_db/   # 의약품 정보 수집 · 가공
+│   ├── s01_data/      # 데이터 다운로드 · 정제 · 분할
+│   ├── s02_data_aug/  # 데이터 증강 · 합성 · QC
+│   ├── s03_models/    # 모델 정의 · 학습
+│   ├── s04_evaluation/# 평가 · 검증
+│   ├── s05_inference/ # 추론 · 제출
+│   ├── s06_deployment/# ONNX 변환
+│   └── s07_drug_db/   # 의약품 정보 수집 · 가공
 ├── submissions/   # Kaggle 제출 CSV
 ├── CONTRIBUTING.md
 ├── NOTI_TODAY.md  # 팀 진행 현황판
@@ -269,13 +274,13 @@ AI_16_Part2/
 
 ## Android 앱
 
-Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다.
+Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다. 현재 모델 성능 개선을 우선하기 위해 앱 소스·모델·빌드 설정은 [`feat/android-app`](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) 브랜치에 보존하고 별도로 개발합니다.
 
 - CameraX 카메라 및 갤러리 이미지 입력
 - 바운딩 박스, 신뢰도, 의약품 정보 표시
-- GitHub Actions APK 자동 빌드 및 Artifacts 제공
+- APK 빌드 설정 보존 (앱 브랜치에서 개발, 현재 모델 개발 브랜치에서는 APK 빌드 워크플로 제외)
 
-[Android 상세 설명](android/README.md) · [Android APK workflow](.github/workflows/android.yml)
+[Android 상세 설명](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) · [보존된 Android APK workflow](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/.github/workflows/android.yml)
 
 ## 팀원 및 역할
 
