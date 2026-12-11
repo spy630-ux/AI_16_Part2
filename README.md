@@ -19,6 +19,51 @@
 
 > 합성 데이터는 패키지 등록 상태이며, 육안 검수·학습 사용 승인·대회 규정 검증은 완료되지 않았습니다.
 
+## 팀 작업 가이드
+
+> 작업하기 전에 [오늘의 팀 현황](NOTI_TODAY.md)과 [협업 규칙](CONTRIBUTING.md)을 먼저 확인하세요.
+
+**작업 순서:** 최신 main 확인 → 작업 브랜치 생성 → 기능별 폴더에서 작업 → 커밋·Push → PR 작성 및 팀원 리뷰 → Merge
+
+```bash
+# 기존 변경 파일은 먼저 커밋하거나 안전하게 백업합니다.
+git switch main
+git pull --ff-only origin main
+git switch -c exp/your-task
+# 작업 및 검증 후 변경 파일만 git add
+git commit -m "exp(model): 실험 내용"
+git push -u origin HEAD
+```
+
+### 어떤 폴더에 올리면 되나요?
+
+| 작업 내용 | 저장 위치 |
+| --- | --- |
+| 데이터 다운로드 · 라벨 정제 · 분할 | [`src/data/`](src/data/) |
+| 합성 · 증강 · 데이터 검수 코드 | [`src/data_aug/`](src/data_aug/) |
+| 모델 정의 · 학습 · 분류기 | [`src/models/`](src/models/) |
+| 평가 · 지표 · 결과 시각화 코드 | [`src/evaluation/`](src/evaluation/) |
+| 추론 · 후처리 · 제출 생성 코드 | [`src/inference/`](src/inference/) |
+| ONNX 변환 · 의약품 사전 · 앱 | [`src/deployment/`](src/deployment/) · [`src/drug_db/`](src/drug_db/) · [`android/`](android/) |
+| 데이터 버전 명세 · 분할 · 설정 | [`datasets/`](datasets/) · [`splits/`](splits/) · [`configs/`](configs/) |
+| 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
+
+- 새 Python 파일은 기능에 맞는 폴더에 `snake_case.py`로 저장하고, 같은 역할의 코드를 중복 생성하지 않습니다.
+- 실제 데이터, ZIP, 가중치, 대용량 산출물 및 인증정보는 GitHub에 올리지 않습니다. 데이터 버전과 보관 위치를 기록합니다.
+- 폴더를 이동하거나 새 최상위 폴더를 만들기 전 팀에 공유하고 관련 import·실행 경로를 확인합니다. [상세 경로 안내](docs/repository-structure.md)
+
+### PR 제출 전 확인
+
+- [ ] 작업 유형 · 변경 목적 · 변경 내용을 작성했나요?
+- [ ] 변경 파일이 적절한 폴더에 있으며 관련 없는 파일을 제외했나요?
+- [ ] 검증한 내용과 미검증 사항을 적었나요? (해당 시)
+- [ ] 실험인 경우 EXP 번호 · 데이터 버전 · 평가 결과를 [실험 로그](experiments/log.csv)에 기록했나요?
+- [ ] 다른 팀원에게 리뷰를 요청했나요?
+
+일반 문서·폴더 정리에는 실험 정보가 필수가 아닙니다. [PR 작성 양식](.github/pull_request_template.md) · [전체 협업 규칙](CONTRIBUTING.md)
+
+---
+
 ## 프로젝트 소개
 
 **Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 목표로 하는 헬스케어 서비스 프로젝트입니다.
