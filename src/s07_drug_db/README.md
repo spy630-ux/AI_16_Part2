@@ -2,7 +2,7 @@
 
 식약처 공공데이터로 만든 모바일용 의약품 사전입니다. 현재 국내에서 유통 중인 의약품 28,289종이 들어 있습니다.
 
-- 결과물: `assets/drug_dict.sqlite.gz`(압축 19MB, 압축을 풀면 83MB)
+- 결과물: `assets/01_drug_db/drug_dict.sqlite.gz`(압축 19MB, 압축을 풀면 83MB)
 - 샘플: [SAMPLE.md](SAMPLE.md) (타이레놀정500, 스포라녹스캡슐, 위고비프리필드펜)
 
 ## 포함 기준
@@ -55,7 +55,7 @@ pip install requests ijson
 set DATA_GO_KR_KEY=<공공데이터포털 일반 인증키(Decoding)>
 python src/s07_drug_db/fetch_mfds.py data/raw      # API 수집 (약 1시간, 원본 약 3GB)
 python src/s07_drug_db/slim.py data/raw            # 상세 원문에서 정상 품목만 추출
-python src/s07_drug_db/build_drug_db.py data/raw assets/drug_dict.sqlite
+python src/s07_drug_db/build_drug_db.py data/raw assets/01_drug_db/drug_dict.sqlite
 ```
 - `classify.py`: 주사제, 자가주사제, 병원 전용 품목을 분류하는 규칙입니다.
 - `build_drug_db.py`: XML 문서 정제, 주의사항 항목 분류, 길이 요약, 중복 제거, DUR 병합을 합니다.
@@ -71,4 +71,4 @@ python src/s07_drug_db/build_drug_db.py data/raw assets/drug_dict.sqlite
 | 200611524 | 마도파정 | 허가 목록에 없음 |
 | 201006967 | 울트라셋이알서방정 | 허가 목록에 없음. 새 품목번호 202201173으로 재등록됨 |
 
-이 7종은 기존 `assets/drug_full_dictionary.json`의 정보를 그대로 쓰고, 앱에서 "현재 유통 안 됨"으로 표시하는 방식을 권장합니다.
+이 7종은 기존 `assets/01_drug_db/drug_full_dictionary.json`의 정보를 그대로 쓰고, 앱에서 "현재 유통 안 됨"으로 표시하는 방식을 권장합니다.

@@ -12,7 +12,7 @@ from pathlib import Path
 
 ANN_DIR = Path('data/train_annotations')
 CLASS_MAP = Path('splits/class_map.csv')
-OUT = Path('assets/drug_full_dictionary.json')
+OUT = Path('assets/01_drug_db/drug_full_dictionary.json')
 
 
 def main():
