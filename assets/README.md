@@ -25,4 +25,4 @@
 ## 관리 기준
 
 - 원본 학습 이미지와 모델 체크포인트는 루트 `assets/`에 추가하지 않습니다.
-- [Android 앱 리소스](../android/app/src/main/assets/)는 앱에 포함되는 별도 파일입니다. 루트 의약품 사전을 옮기더라도 앱 리소스는 자동 변경되지 않습니다.
+- [Android 앱 리소스](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app/android/app/src/main/assets)는 앱에 포함되는 별도 파일입니다. 루트 의약품 사전을 옮기더라도 앱 리소스는 자동 변경되지 않습니다.

@@ -44,7 +44,8 @@ git push -u origin HEAD
 | 모델 정의 · 학습 · 분류기 | [`src/s03_models/`](src/s03_models/) |
 | 평가 · 지표 · 결과 시각화 코드 | [`src/s04_evaluation/`](src/s04_evaluation/) |
 | 추론 · 후처리 · 제출 생성 코드 | [`src/s05_inference/`](src/s05_inference/) |
-| ONNX 변환 · 의약품 사전 · 앱 | [`src/s06_deployment/`](src/s06_deployment/) · [`src/s07_drug_db/`](src/s07_drug_db/) · [`android/`](android/) |
+| ONNX 변환 · 의약품 사전 | [`src/s06_deployment/`](src/s06_deployment/) · [`src/s07_drug_db/`](src/s07_drug_db/) |
+| Android 앱 개발 | [별도 개발 브랜치](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) |
 | 데이터 버전 명세 · 분할 | [`datasets/`](datasets/) · [`splits/`](splits/) |
 | 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
 
@@ -86,7 +87,7 @@ git push -u origin HEAD
 | [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
 | [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
 | [Kaggle 제출 파일](submissions/) | 제출 CSV 및 후처리 결과 |
-| [Android 앱](android/README.md) | 모바일 추론 · 빌드 안내 |
+| [Android 앱](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) | 별도 개발 브랜치 · 모바일 추론 및 빌드 안내 |
 | [협업 규칙](CONTRIBUTING.md) · [저장소 구조](docs/repository-structure.md) | 브랜치 · PR · 경로 이전 안내 |
 
 ## 데이터 버전
@@ -241,20 +242,19 @@ git switch main
 
 ```text
 AI_16_Part2/
-├── android/       # 모바일 앱 · 온디바이스 추론
 ├── assets/        # 의약품 정보 및 정적 리소스
 ├── datasets/      # 데이터 버전 인덱스 · 검수 기록
 ├── docs/          # 기술 및 협업 안내
 ├── experiments/   # 실험 로그 · 결과 · 시각 자료
 ├── splits/        # 표준 분할 · 클래스 매핑
 ├── src/
-│   ├── data/      # 데이터 다운로드 · 정제 · 분할
-│   ├── data_aug/  # 데이터 증강 · 합성 · QC
-│   ├── models/    # 모델 정의 · 학습
-│   ├── evaluation/# 평가 · 검증
-│   ├── inference/ # 추론 · 제출
-│   ├── deployment/# ONNX 변환
-│   └── drug_db/   # 의약품 정보 수집 · 가공
+│   ├── s01_data/      # 데이터 다운로드 · 정제 · 분할
+│   ├── s02_data_aug/  # 데이터 증강 · 합성 · QC
+│   ├── s03_models/    # 모델 정의 · 학습
+│   ├── s04_evaluation/# 평가 · 검증
+│   ├── s05_inference/ # 추론 · 제출
+│   ├── s06_deployment/# ONNX 변환
+│   └── s07_drug_db/   # 의약품 정보 수집 · 가공
 ├── submissions/   # Kaggle 제출 CSV
 ├── CONTRIBUTING.md
 ├── NOTI_TODAY.md  # 팀 진행 현황판
@@ -268,13 +268,13 @@ AI_16_Part2/
 
 ## Android 앱
 
-Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다.
+Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다. 현재 모델 성능 개선을 우선하기 위해 앱 소스·모델·빌드 설정은 [`feat/android-app`](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) 브랜치에 보존하고 별도로 개발합니다.
 
 - CameraX 카메라 및 갤러리 이미지 입력
 - 바운딩 박스, 신뢰도, 의약품 정보 표시
-- GitHub Actions APK 자동 빌드 및 Artifacts 제공
+- APK 빌드 설정 보존 (앱 브랜치에서 개발, 현재 모델 개발 브랜치에서는 APK 빌드 워크플로 제외)
 
-[Android 상세 설명](android/README.md) · [Android APK workflow](.github/workflows/android.yml)
+[Android 상세 설명](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) · [보존된 Android APK workflow](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/.github/workflows/android.yml)
 
 ## 팀원 및 역할
 
