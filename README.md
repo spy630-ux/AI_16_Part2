@@ -1,265 +1,261 @@
-# Health Eat | 팀 진행 현황
+<div align="center">
 
-> 외부 공개용 포트폴리오가 아니라, 팀원들이 현재 진행 상황·실험 근거·미해결 문제·다음 작업을 공유하는 내부 운영 README입니다.
+# Health Eat | 알약 객체 탐지
 
-- **프로젝트 기간:** 2026-12-07 ~ 2026-12-23
-- **현황 기준일:** 2026-12-11
-- **현재 핵심 목표:** 업무 2(실제 촬영 조건 강건성 검증)와 업무 3(객체 탐지 모델 비교 평가)
-- **최종 모델:** 미선정
-- **최종 Kaggle 점수:** 미확정
+**사진 한 장에서 알약의 위치와 종류를 탐지하는 AI 프로젝트**
 
-현재 팀원들의 개별 작업은 데이터 품질·OOD 분석, 검출 모델 학습, 분류기·약품 사전 구축, Android 실기기 검증으로 나뉘어 있습니다. 이 작업들은 따로 떨어진 결과물이 아니라 **업무 2와 업무 3을 완료하기 위한 병렬 작업**입니다.
+코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
+2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
 
-Notion은 담당 업무와 진행 상태, GitHub `experiments/log.csv`는 실험 조건과 점수, 팀 Drive는 대용량 데이터와 가중치의 기준 위치입니다. 이 README는 2026-12-11 기준 현황 스냅샷이며 Notion 상태를 자동 동기화하지 않습니다.
+[프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할) · [오늘의 팀 현황](NOTI_TODAY.md)
 
-## 1. 지금 해결하려는 두 가지 목표
+</div>
 
-| 목표 | 확인할 질문 | 완료에 필요한 결과 |
-|---|---|---|
-| **업무 2 · 실제 촬영 조건 기반 강건성 검증** | 거리, 잘림, 가림, 반사, 배경 변화가 생겨도 알약을 찾는가? 비약품을 알약으로 오인하지 않는가? | 조건별 clean/변형 이미지 비교, 검출·미탐·오탐·분류 오류 기록, 대표 실패 사례와 개선안 |
-| **업무 3 · 객체 탐지 모델 비교 평가** | 서로 다른 모델을 같은 데이터·평가 코드로 비교하면 어떤 차이가 나는가? | 모델 2개 이상에 대한 공통 Val 비교표, 오류 오버레이 2~3개, 모델 선택 근거와 한계 |
+| 탐지 클래스 | 이미지당 탐지 대상 | 표준 검증 이미지 | 합성 확장 패키지 |
+| :---: | :---: | :---: | :---: |
+| **56종** | **최대 4개** | **34장** | **2,495장** |
 
-### 업무 2의 현재 계획
+> 합성 데이터는 패키지 등록 상태이며, 육안 검수·학습 사용 승인·대회 규정 검증은 완료되지 않았습니다.
 
-Notion 업무 2는 **진행 중**입니다. 계획은 다음과 같습니다.
+## 프로젝트 소개
 
-- 잘림, 겹침·가림, 유사 비약품, 반사·배경 변화 중 3가지 조건을 선택합니다.
-- 허용된 독립 사진 또는 기존 학습 원본을 이용해 개발용 스트레스 샘플 약 12~20장을 만듭니다. 가능하면 clean/dirty 쌍으로 구성합니다.
-- 기존 모델 1개를 같은 추론 조건으로 실행하고 검출 성공, 미탐, 오탐, 분류 오류, confidence, bbox 변화를 기록합니다.
-- 기존 학습 원본의 변형본은 독립 holdout이 아니라 **개발용 스트레스 테스트**로 표시합니다.
-- 모델 재학습이나 수백 장 제작은 필수 범위가 아닙니다. 3~5시간 안에 작은 결과와 실패 원인을 남기는 것이 목적입니다.
+**Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 목표로 하는 헬스케어 서비스 프로젝트입니다.
 
-### 업무 3의 현재 계획
+| 입력 | 처리 | 출력 |
+| --- | --- | --- |
+| 알약 이미지 | 객체 탐지 · 분류 · 후처리 | 알약별 클래스, 바운딩 박스, 신뢰도 |
+| 카메라/갤러리 이미지 | 온디바이스 ONNX 추론 (Android) | 탐지 결과 및 의약품 정보 |
 
-Notion 업무 3의 DB 상태 필드는 아직 **시작 전**이지만, 페이지 본문에는 Cascade R-CNN EXP-302/303 비교 기록이 추가되어 있습니다. 실제 실험 기록과 상태 필드가 일치하지 않으므로 DB 상태는 팀 확인 후 동기화해야 합니다.
+대회에서 사용하는 평가지표는 **mAP@[0.75:0.95]**입니다. 높은 IoU 기준에서 정확한 박스 위치와 클래스 구분이 중요합니다.
 
-- 비교 모델 2개 또는 동일 모델의 유효한 checkpoint 2개를 선택합니다.
-- 데이터 버전, Train/Val 중복 여부, 클래스 매핑, 전처리, 후처리 조건을 먼저 확인합니다.
-- 같은 실제 Val 이미지와 같은 evaluator로 대회 지표 mAP@[0.75:0.95]를 비교합니다.
-- 같은 이미지에서 bbox를 나란히 표시하고 검출 실패, 오분류, 위치 오차를 분석합니다.
-- 공정한 비교가 불가능하면 점수 순위를 억지로 만들지 않고 그 이유와 대체 비교를 기록합니다.
+> 이 프로젝트는 교육용 프로토타입이며, 의약품 판별 결과가 전문적인 의학적 판단을 대체하지 않습니다.
 
-## 2. 팀의 병렬 작업 현황
+### 프로젝트 바로가기
 
-아래는 12월 11일 Notion 작업 DB와 관련 실험 기록에서 확인한 작업입니다. 개별 작업의 완료 여부와 업무 2·3의 최종 완료 여부는 별개입니다.
+| 문서 | 내용 |
+| --- | --- |
+| [오늘의 팀 현황](NOTI_TODAY.md) | 오늘의 작업 · 진행 상황 · 다음 액션 |
+| [팀 Notion](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11) | 팀 일정 · 업무 · 의사결정 |
+| [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
+| [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
+| [Kaggle 제출 파일](submissions/) | 제출 CSV 및 후처리 결과 |
+| [Android 앱](android/README.md) | 모바일 추론 · 빌드 안내 |
+| [협업 규칙](CONTRIBUTING.md) · [저장소 구조](docs/repository-structure.md) | 브랜치 · PR · 경로 이전 안내 |
 
-| 작업 흐름 | 현재 기록 | 업무 2·3에 기여하는 내용 |
-|---|---|---|
-| DATA-V3 및 클래스 확장 | DATA-V3-AUG150 패키징 완료, 최종 QC·대회 규정 확인 미완료 | 학습 데이터 다양성과 클래스 커버리지 검토 |
-| OOD 박스 분석 · EXP-105 | 진행 중 | 학습 56종 밖 후보를 식별하고 제거했을 때 Val/Kaggle 영향 확인 |
-| Faster R-CNN v3 | 현실 환경을 고려한 모델을 다시 제작해 학습 중 | 고해상도·현실 촬영 조건의 검출 후보 확보 |
-| ResNet34 + ArcFace 사전 분류기 | 새 딕셔너리·분류기 학습 작업 진행 중 | 유사 알약 및 미학습 약품 매칭 가능성 검토 |
-| Cascade R-CNN EXP-302/303 | DATA-V2 기반 추가 실험 및 평가 기록 | YOLO와 비교할 후보 모델 및 클래스 커버리지 문제 확인 |
-| SSDLite320 Android | ONNX 온디바이스 앱 v0.4.0 구현 및 기존 Val 검증 | 모바일 전처리·거리 변화 대응의 기준선 확보 |
-| 분류기 CV 분할 검증 | 결과 기록 존재, Notion 업무 4는 진행 중 | 사진 단위/조합 단위 평가 차이와 미학습 약품 일반화 분석 |
+## 데이터 버전
 
-### 개별 작업에서 확인된 구체적인 진척
+| 버전 | 실제 train | 실제 val | 실제 제외 | 합성 train / val | 주요 변경 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [DATA-V1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V1) | 187 | 34 | 11 | — | 라벨 오류 이미지 제외 및 오타 1건 수정 (#5) |
+| [DATA-V2](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2) | 196 | 34 | 2 | — | 제외 이미지 9장 박스 복구 (#21) |
+| [DATA-V2.1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2.1) | 196 | 34 | 2 | — | 복구 박스 3개 크기 보정, 다운로드 코드 분리 |
+| [DATA-V3-AUG150](datasets/DATA-V3-AUG150/README.md) | V2.1 별도 참조 | 표준 34 유지 | — | 1,996 / 499 | 별도 합성 확장 패키지 (#39) |
 
-**1) OOD 분석 · EXP-105**
+### DATA-V3-AUG150
 
-- 테스트 이미지 842장에서 학습 56종과 유사하지 않은 예측 박스를 탐색했습니다.
-- 17종 후보 중 15종을 육안으로 확인했습니다.
-- 예측 박스 3,219개 중 448개를 제거해 2,771개가 남았습니다.
-- 842장 모두 최소 1개 이상의 박스를 유지했습니다.
-- Val mAP75–95는 0.8262로 기록되어 있습니다.
-- **EXP-105 Kaggle 점수는 현재 실험 로그에 없습니다.** 제출 결과를 확인하기 전에는 개선 성공으로 판단하지 않습니다.
+- 합성 이미지 **2,495장**, 객체 **8,400개**, 클래스 **56종**
+- 실제 DATA-V2.1은 별도로 관리하며 합성 val 499장은 표준 실제 val 34장을 대체하지 않습니다.
+- 패키저 무결성 보고값 PASS, 표본 검수 0/162 및 전체 육안 검수 미완료(2026-12-10 패키징 보고서 기준).
+- 학습 사용 및 외부 데이터 대회 규정 승인 여부는 미확정입니다. 기존 실험 기록은 승인 자체를 의미하지 않습니다.
 
-이 15종은 테스트셋에서 발견된 학습 외(OOD) 알약이며, 학습 클래스 56종의 수가 15종 부족하다는 뜻이 아닙니다.
+[데이터 인덱스](datasets/README.md) · [검수 상태 및 SHA256](datasets/DATA-V3-AUG150/README.md) · [증강 코드](src/data_aug/)
 
-**2) Faster R-CNN v3 및 ResNet34 + ArcFace**
+실제 데이터 ZIP·가중치·실행 산출물은 팀 공유 Drive에 보관합니다. 접근 경로는 팀 Notion을 참고하세요.
 
-- 현실 촬영 조건을 고려한 Faster R-CNN v3를 다시 구성해 학습 중입니다.
-- 별도 2-Stage 구조 기록에는 Faster R-CNN MobileNetV3-Large FPN 검출기와 ResNet34 + ArcFace 임베딩 분류기를 결합하는 방향이 정리되어 있습니다.
-- 분류기는 256차원 임베딩과 약 29,000종 약품 사전의 다중 시점(10-View) 이미지 매칭을 목표로 합니다.
-- 학습·변환 파이프라인 작성 기록은 있으나, 기존 YOLO·SSD와 같은 조건에서 측정한 최종 성능은 아직 확인되지 않았습니다.
+## 실험 및 평가
 
-**3) 분류기 CV 분할 검증 · 업무 4 기록**
+표준 실제 validation은 34장으로 고정해 비교합니다. Kaggle 제출 점수와 로컬 validation 점수는 구분합니다.
 
-사진 단위 분할과 약품 조합 단위 분할을 비교한 결과가 기록되어 있습니다.
+### 실험 번호 부여 규칙
 
-| 지표 | 사진 단위 분할 | 조합 단위 분할 |
-|---|---:|---:|
-| 전체 분류 정확도 | 0.986 | 0.908 |
-| 학습에 있던 약품 종류 정확도 | 0.990 | 0.990 |
-| 처음 보는 약품 샘플 수 | 3알 | 63알 |
+실험 번호는 `EXP-XXX` 형식으로 관리합니다. 첫 번째 숫자는 모델 계열, 뒤의 두 자리는 해당 계열의 실험 번호입니다.
 
-기록된 결론은 **같은 약품의 여러 촬영 각도가 Train/Val에 나뉘어 들어간 누수 가설은 지지되지 않았다**는 것입니다. 기존에 학습한 종류의 정확도는 동일했고, 전체 정확도 하락은 처음 보는 약품 샘플의 차이에서 발생했습니다.
+| 실험 번호 범위 | 모델 계열 | 예시 |
+| --- | --- | --- |
+| `EXP-0XX` | YOLO | EXP-001, EXP-020 |
+| `EXP-1XX` | SSDLite320 | EXP-101, EXP-105 |
+| `EXP-2XX` | Faster R-CNN | EXP-201 |
+| `EXP-3XX` | Cascade R-CNN | EXP-301 |
 
-이 값은 **분류기 정확도**이며 객체 탐지 mAP나 Kaggle 점수가 아닙니다. 업무 3의 모델 비교표에 같은 지표처럼 합치지 않습니다.
+### 주요 실험 기록 — 모델별 최신 실험 (2026-12-11 기준)
 
-## 3. 모델 실험 현황
+| 모델 계열 | 최신 실험 | 데이터 | Val mAP75–95 | Kaggle | 주요 변경 및 결과 |
+| --- | --- | --- | ---: | ---: | --- |
+| YOLO | **EXP-020** | DATA-V1 | — | 대기 | ResNet18 분류기 5개 확률 평균, 5-fold 분류 정확도 0.993 (탐지 mAP와 별개) |
+| SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
+| Faster R-CNN | **EXP-201** | DATA-V1 | 0.9704 | — | 고해상도 Faster R-CNN v2 학습 |
+| Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.72416 | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
 
-팀 공통 대회 비교 지표는 **mAP@[0.75:0.95]**입니다. COCO mAP50–95, 분류 정확도, Recall/Precision, 수작업 검출 수는 별도 지표로 기록합니다.
+최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-020 이전 YOLO 실험 중 점수가 기록된 최신 실험인 EXP-016은 Val 0.9852, Kaggle 0.73688입니다. EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
 
-| 모델·실험 | 데이터 / 조건 | Val 결과 | Kaggle Public Score | 현재 해석 |
-|---|---|---:|---:|---|
-| YOLO EXP-008 | DATA-V1, YOLO11s | 0.9900 | 0.69831 | 높은 Val과 낮은 Kaggle 간 차이 |
-| **YOLO + ResNet18 EXP-010** | DATA-V1, cls3 | 0.9870 | **0.74740** | 현재 로그에서 확인되는 최고 Kaggle 점수 |
-| YOLO + ResNet18 EXP-016 | DATA-V2, cls3 | 0.9852 | 0.73688 | V1 대비 우열은 추가 검증 필요 |
-| SSDLite320 EXP-102 | DATA-V2 계열 | 0.8358 | — | 로컬 Val 결과 |
-| SSDLite320 EXP-104 | DATA-V2.1 + AUG150 | 0.8348 | 미기록 | 합성 데이터 사용 실험 |
-| SSDLite320 EXP-105 | EXP-104 제출 파일 후처리 | 0.8262 | 미기록 | OOD 후보 박스 제거. Kaggle 효과 확인 전 |
-| Faster R-CNN EXP-201 | 원본 정제 데이터 | 0.9704 | 미기록 | 로그에 테스트 40/40 수작업 검출 기록. 공식 점수 아님 |
-| Cascade R-CNN EXP-301 | 별도 35장 Val | 0.9537 | **0.72416** | 실제 Kaggle 점수 확인. 표준 Val 비교에는 부적합 |
-| Cascade R-CNN EXP-302 | DATA-V2 | 0.989 (mAP75–95: 0.9777) | 미기록 | Notion 업무 3 기록. 동일 평가 조건 확인 필요 |
-| Cascade R-CNN EXP-303 | DATA-V2 | COCO mAP50–95: 0.98353 / mAP75–95: 0.96706 | 미기록 | Val에 56종 중 23종만 포함된 것으로 기록 |
+<details>
+<summary>이전 주요 실험 기록</summary>
 
-### EXP-301 점수 정정
+| 실험 | 모델 / 접근 | 데이터 | Val mAP75–95 | Kaggle |
+| --- | --- | --- | ---: | ---: |
+| EXP-008 | YOLO11s | DATA-V1 | 0.9900 | 0.69831 |
+| EXP-010 | YOLO11s + ResNet18 분류 | DATA-V1 | 0.9870 | 0.74740 |
+| EXP-102 | SSDLite320 독립 재현 | DATA-V1 | 0.8358 | — |
+| EXP-104 | SSDLite320 + 합성 데이터 | DATA-V2.1 + AUG150 | 0.8348 | — |
+| EXP-201 | Faster R-CNN | DATA-V1 | 0.9704 | — |
 
-EXP-301의 실제 Kaggle Public Score는 **0.72416**입니다.
+위 표는 [실험 로그](experiments/log.csv)에 기록된 대표 사례이며 독립 재검증한 결과나 최종 순위가 아닙니다. EXP-301은 검증 이미지 35장 및 데이터 버전 미확인 기록이므로 표준 val 비교에서 제외했습니다. EXP-104의 동일 제출 후처리 val 점수는 0.8262로 별도 기록되어 있습니다.
 
-- Val mAP75–95: 0.9537
-- COCO mAP50–95: 0.9730
-- Kaggle Public Score: 0.72416
-- Val 이미지: 35장
-- Val에 포함된 클래스: 56종 중 42종
+</details>
 
-기존 실험 로그에서 Kaggle 열에 Val 값 0.9537이 잘못 복사되어 있었습니다. 이번 PR에서 Kaggle 열을 0.72416으로 정정했습니다.
+- 최종 모델 및 최종 점수: **미확정**
+- 실험마다 데이터 버전·seed·환경·평가 조건을 기록하며, 실패한 실험도 보존합니다.
+- Kaggle 제출은 팀 단위 하루 10회로 관리하고 제출 전 팀 채널에 공유합니다.
 
-단, Notion 업무 3 가이드에는 EXP-301의 과거 Train과 표준 Val 34장 중 29장이 겹친다고 기록되어 있습니다. 따라서 EXP-301 checkpoint를 표준 Val의 공정한 모델 순위 비교에 사용하지 않습니다.
+[전체 실험 로그](experiments/log.csv) · [실험 작성 규칙](experiments/README.md) · [제출 파일](submissions/)
 
-### EXP-303의 클래스 커버리지 문제
+## 시작하기
 
-Notion의 상세 평가 페이지에는 다음과 같이 기록되어 있습니다.
+### 1. 환경 설정
+
+```bash
+git clone https://github.com/spy630-ux/AI_16_Part2.git
+cd AI_16_Part2
+pip install -r requirements.txt
+```
 
-- COCO mAP50–95: 0.98353
-- 대회 기준 mAP75–95: 0.96706
-- Val에 포함된 클래스: 23 / 56종 (41.07%)
+공통 의존성은 [requirements.txt](requirements.txt)를 참고하세요. 모델별 학습 환경 및 GPU 라이브러리는 별도로 준비해야 할 수 있습니다.
 
-점수 자체는 높지만 전체 56종을 대표하지 못합니다. 모델 점수만으로 우수성을 확정하지 말고 Val 클래스 커버리지를 함께 기록해야 합니다.
+### 2. 데이터 준비
 
-## 4. 데이터 버전 및 검수 상태
+1. 팀 Notion에 안내된 Drive에서 `train_data.zip`, `test_images.zip`을 받습니다.
+2. 프로젝트 루트의 `data/`에 압축을 해제합니다.
+3. `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
+4. Colab 등 Drive 사용이 어려운 환경에서는 `python src/data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/data/convert_labels.py --data <받은 경로>`에 전달합니다.
 
-| 데이터 | Train | Val | 제외 | 의미 |
-|---|---:|---:|---:|---|
-| DATA-V1 | 187장 | 34장 | 11장 | 초기 기준 |
-| DATA-V2 | 196장 | 34장 | 2장 | 라벨 누락·중복 박스 9장 복구 |
-| DATA-V2.1 | 196장 | 34장 | 2장 | 복구 박스 크기 보정 |
-| DATA-V3-AUG150 | 합성 1,996장 | 합성 499장 | — | 56종, 객체 8,400개인 별도 합성 패키지 |
+```text
+data/
+├── train_images/
+├── train_annotations/
+└── test_images/
+```
 
-DATA-V3-AUG150은 실제 데이터의 대체 버전이 아닙니다. 기존 실제 Val 34장은 표준 비교용으로 별도 유지합니다.
+### 3. 데이터 변환 및 분할
 
-### DATA-V3 검수에서 구분해야 할 것
+모든 Python 명령은 **저장소 루트**에서 실행합니다.
 
-2026-12-10 패키지 보고서 스냅샷 기준:
+```bash
+python src/data/convert_labels.py
+python src/data/make_coco_splits.py
+```
 
-- 이미지 2,495장, 객체 8,400개, 56종
-- 패키지 무결성: PASS
-- 표본 QC: 162건 중 0건 판정, 전체 이미지 QC: PENDING
-- 학습 승인: false
-- 대회 외부 데이터 사용 규정: NOT_VERIFIED
+- YOLO 학습용 `data/yolo/`, 평가용 `data/coco_clean/`, COCO 분할 `data/splits/` 생성.
+- YOLO `data.yaml` 경로는 컴퓨터마다 다르므로 새 환경에서 다시 생성합니다.
+- 표준 분할과 클래스 매핑은 [splits/](splits/)에서 관리합니다.
+- `data/coco_clean/`에 다른 JSON 파일을 넣으면 평가 시 라벨이 중복될 수 있습니다.
 
-저장소에는 구성요소별 검수 CSV도 있습니다.
+### 4. 모델별 진입점
 
-| 검수 | 건수 | 결과 |
-|---|---:|---|
-| Gemini 클래스 검수 | 333 | 승인 325 / 보류 8 |
-| Antigravity 마스크 검수 | 2,024 | 승인 2,000 / 조건부 22 / 보류 2 |
-| 추가 원본 크롭 검수 | 40 | 승인 40 |
-| 예비 마스크 검수 | 24 | 승인 18 / 보류 6 |
+| 모델 / 작업 | 코드 |
+| --- | --- |
+| YOLO 학습 | [train_yolo.py](src/models/train_yolo.py) |
+| SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/models/ssdlite_320.py) · [train_ssd_syn.py](src/models/train_ssd_syn.py) |
+| Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/models/train_faster_rcnn_v2.py) |
+| YOLO 테스트 예측 | [predict_yolo_test.py](src/inference/predict_yolo_test.py) |
+| SSD 검증 예측 | [eval_val_submission.py](src/evaluation/eval_val_submission.py) |
+| 제출 CSV 생성 | [make_submission.py](src/inference/make_submission.py) |
+| ONNX 변환 | [export_ssdlite_onnx.py](src/deployment/export_ssdlite_onnx.py) |
 
-구성요소별 승인 결과는 최종 합성 이미지 2,495장 전체의 육안 검수 완료를 의미하지 않습니다. 패키지 보고서의 검수 상태도 최신 CSV를 반영해 다시 확인해야 합니다.
+모델별 환경과 인자가 다르므로 각 스크립트 및 해당 EXP 기록을 확인합니다.
 
-EXP-104 등 일부 실험에서 AUG150을 사용한 기록과, 해당 데이터가 공식 대회 제출에 사용 가능하다는 승인은 별개입니다. 최종 사용 전 QC와 대회 규정을 확인합니다.
+### 5. 평가 및 제출 검사
 
-## 5. Android 앱 및 실제 촬영 대응
+```bash
+python src/evaluation/evaluate.py selftest
+python src/evaluation/eval_val_submission.py --weights <가중치>
+python src/evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv
+python src/evaluation/evaluate.py check --sub submissions/sub.csv
+```
 
-현재 Android 앱은 SSDLite320 MobileNetV3 + ONNX Runtime 기반 온디바이스 추론 프로토타입입니다.
+`<가중치>` 및 CSV 파일명은 실제 경로로 대체합니다. Kaggle 제출 전 형식 검사를 수행합니다.
 
-- ONNX 모델: 11.7 MB
-- 입력: RGB 320×320
-- 카메라·갤러리 입력, 최대 4개 알약 검출
-- 카메라 1x / 2x / 2.5x 전환
-- JDK 17, compileSdk 35, minSdk 24
+<details>
+<summary>이전 데이터 버전 재현 및 경로 이전 안내</summary>
 
-SSDLite320을 앱에 채택한 이유는 최고 Val 점수 때문이 아니라 **모바일에서 실행할 수 있는 경량 모델 경로**이기 때문입니다.
+과거 태그의 코드는 당시 경로를 사용합니다. 실행 전 작업 변경분을 커밋하거나 백업하세요.
 
-### 전처리와 거리 변화에 대한 기존 검증
+```bash
+git switch --detach DATA-V2
+python src/convert_labels.py
+python src/make_coco_splits.py
+git switch main
+```
 
-Val 34장, 알약 105개, IoU 0.5 기준:
+[기존 → 새 src 경로 매핑표](docs/repository-structure.md) · [제외 목록](splits/excluded.txt) · [클래스 매핑](splits/class_map.csv)
 
-| 전처리 | Recall | Precision |
-|---|---:|---:|
-| Letterbox | 0.343 | 0.706 |
-| Stretch (학습과 동일) | 0.857 | 0.909 |
+</details>
 
-거리 축소 시뮬레이션:
+## 저장소 구조
 
-| 상황 | 단일 추론 Recall | 다중 확대 추론 Recall |
-|---|---:|---:|
-| 원본 거리 | 0.857 | 0.857 |
-| 0.7배 거리 | 0.000 | 0.867 |
-| 0.5배 거리 | 0.000 | 0.876 |
+```text
+AI_16_Part2/
+├── android/       # 모바일 앱 · 온디바이스 추론
+├── assets/        # 의약품 정보 및 정적 리소스
+├── configs/       # 실험 설정
+├── datasets/      # 데이터 버전 인덱스 · 검수 기록
+├── docs/          # 기술 및 협업 안내
+├── experiments/   # 실험 로그 · 결과 · 시각 자료
+├── splits/        # 표준 분할 · 클래스 매핑
+├── src/
+│   ├── data/      # 데이터 다운로드 · 정제 · 분할
+│   ├── data_aug/  # 데이터 증강 · 합성 · QC
+│   ├── models/    # 모델 정의 · 학습
+│   ├── evaluation/# 평가 · 검증
+│   ├── inference/ # 추론 · 제출
+│   ├── deployment/# ONNX 변환
+│   └── drug_db/   # 의약품 정보 수집 · 가공
+├── submissions/   # Kaggle 제출 CSV
+├── CONTRIBUTING.md
+├── NOTI_TODAY.md  # 팀 진행 현황판
+├── requirements.txt
+└── README.md
+```
 
-이는 기존 Val을 축소한 시뮬레이션 결과이지, 다양한 실제 스마트폰 촬영 환경에서 완료한 독립 강건성 테스트는 아닙니다. 업무 2에서는 조명·가림·반사·비약품 등 추가 조건을 별도로 검증합니다.
+[폴더별 상세 역할 및 이전 경로 안내](docs/repository-structure.md)
 
-[Android 앱 README](android/README.md)
+`data/`, 학습 가중치(`*.pt` 등), `runs/`는 GitHub에 올리지 않습니다. 원칙은 [.gitignore](.gitignore) 및 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
 
-## 6. 지금 남은 문제와 다음 순서
+## Android 앱
 
-| 우선순위 | 해결할 문제 | 다음 조치 |
-|---|---|---|
-| P0 | 업무 2 스트레스 테스트 결과 미정리 | 3개 촬영 조건, 12~20장 안팎, clean/dirty 비교와 실패 사례 기록 |
-| P0 | 업무 3 공통 비교 미완료 | 동일 Val·동일 evaluator·동일 클래스 매핑으로 최소 2개 모델 비교 |
-| P0 | Val 클래스 커버리지 부족 | 표준 Val 34장의 클래스 분포와 23/56종 문제를 함께 보고 |
-| P1 | EXP-301 학습/Val 중복 | 해당 checkpoint를 공정 비교에서 제외하고 재학습 여부 판단 |
-| P1 | EXP-105 Kaggle 결과 미기록 | 실제 제출 결과 확인 후 log.csv 갱신 |
-| P1 | DATA-V3 최종 QC·규정 미확인 | 최종 합성 이미지 QC와 대회 외부 데이터 규정 확인 |
-| P1 | 새 Faster R-CNN·ArcFace 후보 검증 | 학습 결과와 추론 결과를 공통 evaluator로 평가 |
-| P2 | Notion 상태 필드와 작업 기록 불일치 | 업무 3의 상태를 실제 실험 진행 상황에 맞게 동기화 |
-| P2 | Python/PyTorch/CUDA 버전 고정 부족 | 팀 기준 실행 환경을 문서화 |
+Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다.
 
-### 다음 작업 순서
+- CameraX 카메라 및 갤러리 이미지 입력
+- 바운딩 박스, 신뢰도, 의약품 정보 표시
+- GitHub Actions APK 자동 빌드 및 Artifacts 제공
 
-1. 업무 2에서 실제 촬영 조건별 소규모 스트레스 테스트를 마치고, 어떤 조건에서 실패하는지 기록합니다.
-2. 업무 3에서 표준 Val 34장과 동일 evaluator를 기준으로 모델 비교표를 만듭니다.
-3. 클래스 커버리지, Train/Val 중복, 데이터 버전 차이를 비교표에 함께 표시합니다.
-4. 새 Faster R-CNN·ArcFace 모델은 기존 모델과 동일 조건으로 검증한 뒤 후보에 포함합니다.
-5. 결과가 확인된 항목만 실험 로그와 README에 반영하고, 최종 모델은 근거가 확보된 뒤 선정합니다.
+[Android 상세 설명](android/README.md) · [Android APK workflow](.github/workflows/android.yml)
 
-## 7. 팀원 역할
+## 팀원 및 역할
 
-| 팀원 | 역할 | 주요 담당 |
-|---|---|---|
-| 김동연 | PM | 일정·협업·데이터 제작·진행 관리 |
-| 전한길 | Data Engineer | EDA·라벨 정제·표준 분할·평가 기반 |
-| 박삼호 | Model Architect | 모델 학습·모바일 모델 및 파이프라인 |
-| 김동현 | Experimentation Lead | YOLO·분류기 실험·실험 기록 |
-| 고나연 | Inference & Submission | 추론·후처리·제출 검증·Cascade 실험 |
+| 팀원 | 역할 | 담당 | GitHub |
+| --- | --- | --- | --- |
+| 김동연 | PM | 일정 · 회의 · 보고서 · 제출 관리 | [@spy630-ux](https://github.com/spy630-ux) |
+| 전한길 | Data Engineer | EDA · 라벨 변환 · 데이터 분할 | [@hangil-jeon](https://github.com/hangil-jeon) |
+| 박삼호 | Model Architect | 모델 선정 · 학습 파이프라인 | [@Consecration-creator](https://github.com/Consecration-creator) |
+| 김동현 | Experimentation Lead | 하이퍼파라미터 · 증강 실험 · 기록 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
+| 고나연 | Inference & Submission | 추론 · NMS/threshold · 제출 검증 · 오류 분석 | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
 
-역할은 주 담당 영역이며, 현재 업무 2·3은 각 영역의 결과를 합쳐 진행합니다.
+## 협업 규칙
 
-## 8. 바로가기
+- 최신 main을 기준으로 브랜치를 생성하고 PR을 통해 병합합니다. 팀 규칙은 다른 팀원 1명 이상 리뷰입니다.
+- 브랜치: `영역/작업명` (예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`).
+- 커밋: `type(scope): 변경 목적` (예: `feat(data): 라벨을 YOLO 형식으로 변환`).
+- 공통 코드는 `src/`로 관리합니다.
+- 변경 내용, 검증 기록, 미확인 사항은 PR에 남깁니다.
 
-### GitHub
+[상세 기여 가이드](CONTRIBUTING.md) · [PR 템플릿](.github/pull_request_template.md)
 
-- [저장소](https://github.com/spy630-ux/AI_16_Part2)
-- [실험 원본 CSV](experiments/log.csv)
-- [실험 기록 규칙](experiments/README.md)
-- [데이터 인덱스](datasets/README.md)
-- [Android 앱](android/README.md)
-- [PR #36 · OOD/K-코드 확인](https://github.com/spy630-ux/AI_16_Part2/pull/36)
-- [PR #39 · DATA-V3-AUG150 등록](https://github.com/spy630-ux/AI_16_Part2/pull/39)
-- [PR #47 · README 내부 현황판](https://github.com/spy630-ux/AI_16_Part2/pull/47)
+---
 
-### Notion
+<div align="center">
 
-- [팀스페이스 홈](https://app.notion.com/p/173ec96f44898336b148018951983a11)
-- [업무 2 · 실제 촬영 조건 기반 강건성 검증](https://app.notion.com/p/432ec96f4489818e888cfe121d2bbbba)
-- [업무 3 · 객체 탐지 모델 비교 평가](https://app.notion.com/p/432ec96f4489815f9f19c33aa5989e02)
-- [업무 4 · 단일 변수 기반 성능 개선 실험](https://app.notion.com/p/432ec96f448981eb9a35c3da6db5ba53)
-- [EXP-303 DATA-V2 상세 평가](https://app.notion.com/p/433ec96f448980dfb1e1c952d10b9190)
-- [EXP-105 · OOD 박스 제거](https://app.notion.com/p/433ec96f448980de962be6121e9f6183)
-- [촬영 거리·전처리 검증 기록](https://app.notion.com/p/432ec96f448981b7aae2df56b5161b39)
-- [Faster R-CNN v3 진행 기록](https://app.notion.com/p/433ec96f448980d4b1e9f47792fa43f1)
-- [새 모델·딕셔너리 추출기 기록](https://app.notion.com/p/433ec96f44898029a2cafe446625fb91)
-- [ResNet34 + ArcFace 딕셔너리 작업](https://app.notion.com/p/433ec96f4489804b8688f11c1385e797)
+**Health Eat · AI 16기 Part 2 · Team 02**
 
-## 9. 정보 갱신 원칙
+으쌰 으쌰!
 
-- 담당자·진행 상태·의사결정은 Notion 작업 DB를 기준으로 합니다.
-- 실험 조건과 점수는 `experiments/log.csv`를 기준으로 합니다.
-- 대용량 데이터·가중치·학습 산출물은 팀 Drive에 보관합니다.
-- Val mAP, COCO mAP50–95, Kaggle 점수, 분류 정확도, Recall/Precision, 수작업 검출 수를 서로 같은 지표처럼 취급하지 않습니다.
-- 결과가 확인되지 않은 작업은 진행 중·검증 대기·미기록으로 구분합니다.
-- 실험이나 업무 상태가 바뀌면 원본 기록을 먼저 갱신하고 README를 수정합니다.
+</div>
