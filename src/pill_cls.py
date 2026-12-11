@@ -8,6 +8,7 @@ mAP는 순위로 채점하므로 1순위가 틀려도 2·3순위에 정답이 �
   python src/pill_cls.py cv --group                          # 조합 단위 5-fold (같은 조합의 각도별 사진을 한 묶음으로)
   python src/pill_cls.py val  --yolo runs/EXP-008/weights/best.pt   # val에서 제출 방식별 대회 지표
   python src/pill_cls.py test --yolo runs/EXP-008/weights/best.pt --exp EXP-010   # 제출 CSV
+  python src/pill_cls.py test --aihub data/aihub_crops --exp EXP-022            # AI Hub 알약을 새 종류로 추가 (src/aihub_crops.py로 만듦)
 """
 import argparse
 import json
@@ -33,6 +34,7 @@ SIZE = 224          # --size 로 바꿈
 DATA = "data"       # --data data/v1_backup 이면 V1 라벨
 N_MODELS = 1        # --n 개 분류기(시드만 다름) 확률 평균
 EXTRA = None        # --extra data/DATA_V3 이면 합성 train 알약도 학습에 추가 (image_id=-1)
+AIHUB = None        # --aihub data/aihub_crops 이면 폴더(K-xxxxxx)마다 새 종류로 추가 (image_id=-1)
 TOPK = 3
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 CMAP = pd.read_csv("splits/class_map.csv", encoding="utf-8-sig")
@@ -69,7 +71,7 @@ def gt_crops():
             cache[iid] = cv2.imread(f"{DATA}/yolo/images/{split}/{files[iid]}")[..., ::-1]
         x, y, w, h = a["bbox"]
         out.append((iid, crop(cache[iid], x, y, x + w, y + h), CAT2Y[a["category_id"]]))
-    return out + (extra_crops() if EXTRA else [])
+    return out + (extra_crops() if EXTRA else []) + (aihub_crops() if AIHUB else [])
 
 
 def extra_crops():
@@ -85,6 +87,27 @@ def extra_crops():
         x, y, w, h = a["bbox"]
         out.append((-1, crop(img, x, y, x + w, y + h).copy(), CAT2Y[a["category_id"]]))
     print(f"합성 알약 {len(out)}개 추가")
+    return out
+
+
+def add_aihub_classes(root):
+    """class_map 56종 뒤에 AI Hub 폴더의 K-코드를 새 종류 번호로 붙임 (이미 있는 종류는 그대로)."""
+    global NC
+    for d in sorted(os.listdir(root)):
+        cat = int(d[2:])
+        if cat not in CAT2Y:
+            CAT2Y[cat], Y2CAT[NC] = NC, cat
+            NC += 1
+
+
+def aihub_crops():
+    """AI Hub 단일 알약 crop. image_id=-1이라 학습에만 쓰임."""
+    out = []
+    for d in sorted(os.listdir(AIHUB)):
+        y = CAT2Y[int(d[2:])]
+        for f in sorted(os.listdir(os.path.join(AIHUB, d))):
+            out.append((-1, Image.open(os.path.join(AIHUB, d, f)).convert("RGB"), y))
+    print(f"AI Hub 알약 {len(out)}개 추가 (종류 {NC}개)")
     return out
 
 
@@ -150,7 +173,7 @@ def cv(args):
         key = {i: names[i].split("_")[0] for i in ids}
     err_dir = f"runs/cv_errors_{'group' if args.group else 'image'}"
     os.makedirs(err_dir, exist_ok=True)
-    y2name = dict(zip(CMAP.yolo_id, CMAP.name))
+    y2name = {**dict(zip(CMAP.yolo_id, CMAP.name)), **{y: f"K-{c:06d}" for y, c in Y2CAT.items() if y >= len(CMAP)}}
     units = sorted(set(key.values()))
     random.Random(42).shuffle(units)
     correct = seen_ok = seen_n = n = 0
@@ -205,6 +228,7 @@ def rows_for(img_id, box, conf, ycls, pcls, mode):
         if mode == "yolo1":
             cand = [(int(ys.argmax()), float(ys.max()))]
         else:
+            ys = np.pad(ys, (0, len(ps) - len(ys)))  # YOLO는 56종뿐 -> 새 종류 점수 0
             prob = {"yolo3": ys / ys.sum(), "cls3": ps, "mix3": 0.5 * ys / ys.sum() + 0.5 * ps}[mode]
             cand = [(int(k), float(c * prob[k])) for k in prob.argsort()[::-1][:TOPK]]
         for k, s in cand:
@@ -264,8 +288,11 @@ if __name__ == "__main__":
     ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--extra", default=None)
+    ap.add_argument("--aihub", default=None, help="AI Hub crop 폴더 (K-xxxxxx 하위 폴더)")
     ap.add_argument("--group", action="store_true", help="cv를 조합(파일명 첫 _ 앞) 단위로 분할")
     a = ap.parse_args()
-    DATA, SIZE, N_MODELS, EXTRA = a.data, a.size, a.n, a.extra
+    DATA, SIZE, N_MODELS, EXTRA, AIHUB = a.data, a.size, a.n, a.extra, a.aihub
+    if AIHUB:
+        add_aihub_classes(AIHUB)
     TF_TRAIN, TF_EVAL = make_tfs(SIZE)
     {"cv": cv, "val": val, "test": test}[a.cmd](a)
