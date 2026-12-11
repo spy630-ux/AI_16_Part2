@@ -1,10 +1,18 @@
-# 💊 AI_16_Part2 · 알약 탐지 프로젝트
-
-> 으쌰 으쌰!
+# Health Eat | 알약 객체 탐지
 
 > 코드잇 AI 부트캠프 초급 프로젝트 · 2팀
 > 기간: 2026.12.07 ~ 2026.12.23
 > 팀 노션: [협업 페이지](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11)
+
+[실험 기록](experiments/log.csv) · [제출 결과](submissions/)
+
+| 프로젝트 | 내용 |
+|---|---|
+| 목표 | 사진 속 알약 위치·종류 탐지 |
+| 모델 | YOLO, SSDlite, Faster R-CNN 등 실험 중 |
+| 표준 검증 | 실제 이미지 34장 |
+| 평가지표 | mAP@[0.75:0.95] |
+| 상태 | 개발 및 모델 비교 진행 중 |
 
 ## 1. 프로젝트 소개
 
@@ -37,17 +45,17 @@
 
 ## 3. 폴더 구조
 
-```
-AI_16_Part2/
-├── README.md
-├── requirements.txt
-├── notebooks/        # 각자 실험 노트북 (01_eda_이름.ipynb 형식)
-├── src/              # 공통 코드 (데이터 변환, 학습, 추론)
-├── configs/          # 실험 설정 파일
-├── splits/           # 표준 train/val 분할, 클래스 대응표, 제외 목록 (모두 같은 것 사용)
-├── experiments/      # 실험 기록 (log.csv)
-└── submissions/      # Kaggle 제출 CSV
-```
+| 경로 | 내용 |
+|---|---|
+| [src/](src/) | 전처리, 학습, 평가, 추론 코드 |
+| [splits/](splits/) | 표준 train/val 분할, 클래스 대응표, 제외 목록 |
+| [configs/](configs/) | 실험 설정 위치 (현재 초기 디렉터리) |
+| [notebooks/](notebooks/) | EDA 및 실험 노트북 |
+| [experiments/](experiments/) | 실험 로그, 실험 결과와 시각 자료 |
+| [submissions/](submissions/) | Kaggle 제출 CSV |
+| [assets/](assets/) | 프로젝트 자료 |
+| [android/](android/) | Android 앱 |
+| [requirements.txt](requirements.txt) | 공통 Python 의존성 |
 
 > `data/`, 학습 가중치(`*.pt`), `runs/`는 용량이 커서 GitHub에 올리지 않습니다. (`.gitignore` 참고)
 
@@ -63,7 +71,7 @@ pip install -r requirements.txt
 
 ### 데이터 준비
 
-1. 데이터는 [팀 공유 드라이브](https://drive.google.com/drive/folders/152If9JJUX0wEt-_zdpwpfnK9ABF8Mnj4)에서 받습니다.
+1. 데이터는 팀 노션에 안내된 공유 드라이브에서 받습니다.
 2. `train_data.zip`, `test_images.zip`의 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
 3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
 4. Colab처럼 드라이브를 쓰기 어려우면 `python src/download_data.py`로 Kaggle에서 직접 받고, `python src/convert_labels.py --data <받은 경로>`로 실행합니다. (kagglehub, Kaggle API 인증 필요)
@@ -84,18 +92,27 @@ data/
 python src/convert_labels.py
 python src/make_coco_splits.py   # COCO 형식 train/val json (SSD·Faster R-CNN·Cascade용) → data/splits/
 
-# 2) 학습
-python src/train.py --config configs/baseline.yaml   # TODO
-
-# 3) 추론 및 제출 파일 생성
-python src/predict.py --weights runs/best.pt --out submissions/   # TODO
-
-# 4) 평가 (대회 지표 mAP@[0.75:0.95])
+# 2) 평가 (대회 지표 mAP@[0.75:0.95])
 python src/evaluate.py selftest                          # 평가 코드 자체 점검
 python src/eval_val_submission.py --weights <가중치>     # SSD 모델로 val 예측 CSV 생성 (제출과 같은 후처리)
 python src/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
 python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
 ```
+
+### 모델 학습 및 추론
+
+현재 모델별 실행 진입점은 아래와 같습니다. 모델별 환경/인자 및 가중치 요구사항이 달라 공통 학습 명령은 아직 제공하지 않습니다.
+
+| 작업 | 진입점 |
+|---|---|
+| YOLO 학습 | [train_yolo.py](src/train_yolo.py) |
+| YOLO 테스트 예측 | [predict_yolo_test.py](src/predict_yolo_test.py) |
+| SSDlite | [모델 코드](src/mobile_ssd320_lite_model%28%EC%B5%9C%EC%A2%85%EB%B3%B8%29%28%EC%A6%9D%EA%B0%95%EC%88%98%EC%A0%95%29.py), [train_ssd_syn.py](src/train_ssd_syn.py) |
+| Faster R-CNN | [faster-Rcnnv2.py](src/faster-Rcnnv2.py) |
+| SSD 검증 예측 | [eval_val_submission.py](src/eval_val_submission.py) |
+| 제출 생성 | [make_submission.py](src/make_submission.py) |
+
+실행 이력 및 실험별 설정은 [실험 로그](experiments/log.csv)와 [기록 규칙](experiments/README.md)을 참고합니다.
 
 > ⚠️ `data/coco_clean/`에는 다른 파일을 넣지 마세요. 평가 코드가 폴더 안 JSON을 전부 합쳐서, 라벨이 중복되면 오류 없이 점수가 틀어집니다.
 > 제외한 이미지는 `splits/excluded.txt`, YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
@@ -153,8 +170,8 @@ git switch main
 
 모든 실험은 [`experiments/log.csv`](experiments/log.csv)에 기록합니다. 규칙과 작성법은 [`experiments/README.md`](experiments/README.md)를 보세요.
 
-## 7. 결과
+## 7. 결과 및 진행 현황
 
-- 최종 모델: TODO
-- 최종 점수: TODO
-- 주요 개선 포인트: TODO
+- 최종 모델과 점수는 아직 확정하지 않았습니다.
+- 중간 실험 결과와 제출 파일은 [실험 기록](experiments/log.csv), [submissions/](submissions/)에서 확인할 수 있습니다.
+- 최종 결과는 공통 실제 val 및 Kaggle 점수를 구분하여 확정 후 기록합니다.
