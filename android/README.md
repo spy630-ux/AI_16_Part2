@@ -23,7 +23,7 @@
 정규화와 NMS는 모델 내부에 포함되어 있습니다.
 
 ### 전처리 주의 (letterbox 금지)
-학습 코드는 원본 이미지(976x1280)를 그대로 넣고, torchvision 내부에서 320x320으로 비율을 무시하고 늘립니다. 그래서 추론할 때도 똑같이 늘려야 합니다. `src/inference/predict_mobile_onnx.py`처럼 비율을 유지하고 검은 패딩(letterbox)을 넣으면 검출률이 크게 떨어집니다.
+학습 코드는 원본 이미지(976x1280)를 그대로 넣고, torchvision 내부에서 320x320으로 비율을 무시하고 늘립니다. 그래서 추론할 때도 똑같이 늘려야 합니다. `src/s05_inference/predict_mobile_onnx.py`처럼 비율을 유지하고 검은 패딩(letterbox)을 넣으면 검출률이 크게 떨어집니다.
 
 | 전처리 (val 34장, 알약 105개, IoU 0.5) | recall | precision |
 |---|---|---|

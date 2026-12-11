@@ -19,7 +19,7 @@
 - [패키징 보고서 요약](DATA-V3-AUG150/package_report_snapshot.json)
 - [패키지 SHA256](DATA-V3-AUG150/SHA256SUMS.txt)
 - [crop·mask 검수 원본](DATA-V3-AUG150/qc/)
-- [증강 및 패키징 코드](../src/data_aug/)
+- [증강 및 패키징 코드](../src/s02_data_aug/)
 
 기존 패키징 보고서 기준: 합성 2,495장, 객체 8,400개, 56개 클래스. 무결성은 패키저 보고값 PASS이며 육안 검수 및 학습 사용 승인은 미완료입니다.
 
@@ -27,8 +27,8 @@
 
 | 경로 | 역할 |
 |---|---|
-| [src/data/](../src/data/) | 데이터 다운로드·라벨 정제·분할 |
-| [src/data_aug/](../src/data_aug/) | 증강·합성·검수·패키징 코드 |
+| [src/s01_data/](../src/s01_data/) | 데이터 다운로드·라벨 정제·분할 |
+| [src/s02_data_aug/](../src/s02_data_aug/) | 증강·합성·검수·패키징 코드 |
 | [splits/](../splits/) | 표준 분할 및 클래스 매핑 |
 | [experiments/](../experiments/) | 데이터 버전별 실험 기록 |
 
