@@ -240,3 +240,7 @@ runs/
 /antigravity_reserve_review_16688_fixed.csv
 /antigravity_reserve_review_extra.csv
 /gemini_class_review_completed.csv
+
+# 알약 임베딩: 식약처 낱알 사진과 대회 크롭 캐시 (EXP-203)
+pill_catalog/
+embed_cache/
