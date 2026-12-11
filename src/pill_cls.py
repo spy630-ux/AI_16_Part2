@@ -5,6 +5,7 @@ mAP는 순위로 채점하므로 1순위가 틀려도 2·3순위에 정답이 �
 
 사용법
   python src/pill_cls.py cv                                  # 이미지 단위 5-fold 분류 정확도
+  python src/pill_cls.py cv --group                          # 조합 단위 5-fold (같은 조합의 각도별 사진을 한 묶음으로)
   python src/pill_cls.py val  --yolo runs/EXP-008/weights/best.pt   # val에서 제출 방식별 대회 지표
   python src/pill_cls.py test --yolo runs/EXP-008/weights/best.pt --exp EXP-010   # 제출 CSV
 """
@@ -139,20 +140,42 @@ def cls_probs(ms, pils):
     return p.cpu().numpy()
 
 
-def cv(_args):
+def cv(args):
     items = gt_crops()
     ids = sorted({i for i, _, _ in items if i >= 0})  # 합성(-1)은 항상 학습 쪽
-    random.Random(42).shuffle(ids)
-    correct = 0
+    with open(f"{DATA}/coco_clean/annotations.json", encoding="utf-8") as f:
+        names = {im["id"]: im["file_name"] for im in json.load(f)["images"]}
+    key = {i: i for i in ids}
+    if args.group:  # 같은 조합의 다른 각도 사진이 학습/검증에 갈라지지 않게 조합 단위로 묶음
+        key = {i: names[i].split("_")[0] for i in ids}
+    err_dir = f"runs/cv_errors_{'group' if args.group else 'image'}"
+    os.makedirs(err_dir, exist_ok=True)
+    y2name = dict(zip(CMAP.yolo_id, CMAP.name))
+    units = sorted(set(key.values()))
+    random.Random(42).shuffle(units)
+    correct = seen_ok = seen_n = n = 0
     for k in range(5):
-        hold = set(ids[k::5])
-        m = train_models([it for it in items if it[0] not in hold])
+        hold_units = set(units[k::5])
+        hold = {i for i in ids if key[i] in hold_units}
+        train = [it for it in items if it[0] not in hold]
+        m = train_models(train)
         test = [it for it in items if it[0] in hold]
+        y = np.array([t[2] for t in test])
         pred = cls_probs(m, [im for _, im, _ in test]).argmax(1)
-        acc = (pred == np.array([y for *_, y in test])).mean()
-        correct += acc * len(test)
-        print(f"fold {k}: 분류 정확도 {acc:.3f} ({len(test)}알)")
-    print(f"5-fold 평균 분류 정확도 {correct / len(items):.3f}")
+        ok = pred == y
+        seen = np.isin(y, [t[2] for t in train])  # 학습에 한 번도 없던 종류는 맞힐 수 없음
+        correct += ok.sum()
+        n += len(test)
+        seen_ok += ok[seen].sum()
+        seen_n += seen.sum()
+        print(f"fold {k}: 분류 정확도 {ok.mean():.3f} ({len(test)}알) | "
+              f"학습에 있던 종류만 {ok[seen].mean():.3f} ({seen.sum()}알), 처음 보는 종류 {(~seen).sum()}알")
+        for (iid, im, t), p in zip([t for t, o, s in zip(test, ok, seen) if s and not o],
+                                   pred[seen & ~ok]):  # 학습에 있던 종류인데 틀린 알약만
+            print(f"  오답: {names[iid]} | 정답 {y2name[t]} -> 예측 {y2name[p]}")
+            im.save(f"{err_dir}/f{k}_{os.path.splitext(names[iid])[0]}_true{t}_pred{p}.png")
+    print(f"5-fold 평균 분류 정확도 {correct / n:.3f} | 학습에 있던 종류만 {seen_ok / seen_n:.3f} "
+          f"({'조합' if args.group else '사진'} 단위 분할)")
 
 
 @torch.no_grad()
@@ -241,6 +264,7 @@ if __name__ == "__main__":
     ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--extra", default=None)
+    ap.add_argument("--group", action="store_true", help="cv를 조합(파일명 첫 _ 앞) 단위로 분할")
     a = ap.parse_args()
     DATA, SIZE, N_MODELS, EXTRA = a.data, a.size, a.n, a.extra
     TF_TRAIN, TF_EVAL = make_tfs(SIZE)
