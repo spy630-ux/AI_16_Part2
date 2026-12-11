@@ -120,7 +120,7 @@ git push -u origin HEAD
 
 | 실험 번호 범위 | 모델 계열 | 예시 |
 | --- | --- | --- |
-| `EXP-0XX` | YOLO | EXP-001, EXP-021 |
+| `EXP-0XX` | YOLO | EXP-001, EXP-022 |
 | `EXP-1XX` | SSDLite320 | EXP-101, EXP-105 |
 | `EXP-2XX` | Faster R-CNN | EXP-201 |
 | `EXP-3XX` | Cascade R-CNN | EXP-301 |
@@ -129,12 +129,12 @@ git push -u origin HEAD
 
 | 모델 계열 | 최신 실험 | 데이터 | Val mAP75–95 | Kaggle | 주요 변경 및 결과 |
 | --- | --- | --- | ---: | ---: | --- |
-| YOLO | **EXP-021** | DATA-V1+V3 | 0.9898 | 대기 | ResNet18 분류기 학습에 합성 train 객체 6,720개 추가 (기존 로그 기록 기준) |
+| YOLO | **EXP-022** | DATA-V2.1 + AI Hub 10종 | 0.9870 | 0.83703 | 56→66종 분류기, 실제 crop 2,880장 추가 및 라벨 3박스 보정 |
 | SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
-| Faster R-CNN | **EXP-201** | DATA-V1 | 0.9704 | — | 고해상도 Faster R-CNN v2 학습 |
-| Cascade R-CNN | **EXP-301** | 확인 필요 | 0.9537 (35장) | 0.72416 | 첫 Cascade R-CNN 학습, 표준 val 34장 비교 대상 제외 |
+| Faster R-CNN | **EXP-203** | DATA-V2.1 + AUG150 + 식약처 | 0.9722 | — | Faster R-CNN 박스 + ResNet34 임베딩 분류 |
+| Cascade R-CNN | **EXP-304** | DATA-V3 | 0.4073 (실제 val) | — | 합성 val 성능과 실제 val 성능의 격차 확인 |
 
-최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-020 이전 YOLO 실험 중 점수가 기록된 최신 실험인 EXP-016은 Val 0.9852, Kaggle 0.73688입니다. EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
+최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-022의 0.83703은 팀원 보고값이며 기존 표준 val에는 신규 10종이 포함되지 않습니다. [상세 실험](experiments/aihub_ood_classes.md). EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
 
 <details>
 <summary>이전 주요 실험 기록</summary>
@@ -146,6 +146,9 @@ git push -u origin HEAD
 | EXP-102 | SSDLite320 독립 재현 | DATA-V1 | 0.8358 | — |
 | EXP-104 | SSDLite320 + 합성 데이터 | DATA-V2.1 + AUG150 | 0.8348 | — |
 | EXP-201 | Faster R-CNN | DATA-V1 | 0.9704 | — |
+| EXP-021 | YOLO11s + ResNet18 | DATA-V1+V3 | 0.9898 | 대기 |
+| EXP-302 | Cascade R-CNN | DATA-V2 | 0.9777 | — |
+| EXP-303 | Cascade R-CNN | DATA-V2 | 0.9671 | — |
 
 위 표는 [실험 로그](experiments/log.csv)에 기록된 대표 사례이며 독립 재검증한 결과나 최종 순위가 아닙니다. EXP-301은 검증 이미지 35장 및 데이터 버전 미확인 기록이므로 표준 val 비교에서 제외했습니다. EXP-104의 동일 제출 후처리 val 점수는 0.8262로 별도 기록되어 있습니다.
 
@@ -202,7 +205,8 @@ python src/s01_data/make_coco_splits.py
 | 모델 / 작업 | 코드 |
 | --- | --- |
 | YOLO 학습 | [train_yolo.py](src/s03_models/train_yolo.py) |
-| YOLO + ResNet18 분류기 | [pill_cls.py](src/s03_models/pill_cls.py) |
+| YOLO + ResNet18 분류기 (56/66종) | [pill_cls.py](src/s03_models/pill_cls.py) |
+| AI Hub 실제 알약 crop 추출 | [aihub_crops.py](src/s02_data_aug/s01_crops/aihub_crops.py) |
 | 분류 후보 후처리 | [cls_postproc.py](src/s05_inference/cls_postproc.py) |
 | SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/s03_models/ssdlite_320.py) · [train_ssd_syn.py](src/s03_models/train_ssd_syn.py) |
 | Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/s03_models/train_faster_rcnn_v2.py) |

@@ -6,7 +6,7 @@
 
 | 폴더 | 파일 및 역할 |
 |---|---|
-| [s01_crops](s01_crops/) | crop 준비 및 원본 검사(prepare_pill_crops, audit_pill_crops_v1) |
+| [s01_crops](s01_crops/) | crop 준비 및 원본 검사(prepare_pill_crops, audit_pill_crops_v1), AI Hub 실제 이미지 crop(aihub_crops) |
 | [s02_masks](s02_masks/) | 기존 mask 유틸리티와 SAM 기반 mask 생성 |
 | [s03_quality_control](s03_quality_control/) | crop·mask·학습 입력·최종 표본 QC |
 | [s04_generation](s04_generation/) | full V3 생성, AUG150 준비·생성·재개 |
@@ -47,3 +47,11 @@ python -m src.s02_data_aug.s05_packaging.package_data_v3_aug150
 - 이전 로컬 작업의 별도 crop 버전, `prepare_pill_masks_sam.py`, `screen_aihub_leakage.py`는 추가 확인이 필요합니다.
 - [DATA-V3 데이터 카드](../../datasets/DATA-V3-AUG150/README.md)의 검수·승인 상태를 참고합니다. 파일 무결성 PASS는 품질 승인과 동일하지 않습니다.
 - V4 생성은 별도 버전으로 개발하며 기존 V3 패키지·검수 기록·해시는 변경하지 않습니다.
+
+## AI Hub 외부 이미지 추출 (EXP-022)
+
+[실험 문서](../../experiments/aihub_ood_classes.md)의 원천 ZIP 및 라벨을 준비하고 다음 명령을 사용합니다. 이 기능은 기존 V3 합성 알고리즘과 별개입니다.
+
+```bash
+python src/s02_data_aug/s01_crops/aihub_crops.py --ts "<원천 ZIP 폴더>" --tl data/aihub_labels --out data/aihub_crops
+```
