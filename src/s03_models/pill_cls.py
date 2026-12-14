@@ -8,7 +8,8 @@ mAP는 순위로 채점하므로 1순위가 틀려도 2·3순위에 정답이 �
   python src/s03_models/pill_cls.py cv --group                          # 조합 단위 5-fold (같은 조합의 각도별 사진을 한 묶음으로)
   python src/s03_models/pill_cls.py val  --yolo runs/EXP-008/weights/best.pt   # val에서 제출 방식별 대회 지표
   python src/s03_models/pill_cls.py test --yolo runs/EXP-008/weights/best.pt --exp EXP-010   # 제출 CSV
-  python src/s03_models/pill_cls.py test --aihub data/aihub_crops --exp EXP-022            # AI Hub 알약을 새 종류로 추가 (src/s02_data_aug/s01_crops/aihub_crops.py로 만듦)
+  python src/s03_models/pill_cls.py test --aihub data/ood18_crops --exp EXP-022            # AI Hub 알약을 새 종류로 추가 (src/s02_data_aug/s01_crops/aihub_crops.py로 만듦)
+  python src/s03_models/pill_cls.py test --aihub data/ood18_crops_color --pair --exp EXP-023  # 3종 색 보정(src/s02_data_aug/s01_crops/aihub_color.py) + 써스펜/타이레놀ER 320 재분류
 """
 import argparse
 import json
@@ -39,8 +40,10 @@ SIZE = 224          # --size 로 바꿈
 DATA = "data"       # --data data/v1_backup 이면 V1 라벨
 N_MODELS = 1        # --n 개 분류기(시드만 다름) 확률 평균
 EXTRA = None        # --extra data/DATA_V3 이면 합성 train 알약도 학습에 추가 (image_id=-1)
-AIHUB = None        # --aihub data/aihub_crops 이면 폴더(K-xxxxxx)마다 새 종류로 추가 (image_id=-1)
+AIHUB = None        # --aihub data/ood18_crops 이면 폴더(K-xxxxxx)마다 새 종류로 추가 (image_id=-1)
 TOPK = 3
+PAIR = (13395, 5886)  # --pair: 써스펜8시간이알서방정 / 타이레놀8시간이알서방정 (각인만 다름)
+PAIR_SIZE = 320       # 각인이 잘 보이도록 이 둘만 크게 다시 가름
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 CMAP = pd.read_csv("splits/class_map.csv", encoding="utf-8-sig")
 CAT2Y = dict(zip(CMAP.category_id, CMAP.yolo_id))
@@ -95,11 +98,22 @@ def extra_crops():
     return out
 
 
-def add_aihub_classes(root):
+def aihub_dirs(spec):
+    """--aihub "a,b/K-012081" -> [K-xxxxxx 폴더 경로]. 쉼표로 여러 개, K- 폴더를 바로 줘도 됨."""
+    out = []
+    for root in spec.split(","):
+        if os.path.basename(root.rstrip("/\\")).startswith("K-"):
+            out.append(root)
+        else:
+            out += [os.path.join(root, d) for d in sorted(os.listdir(root))]
+    return out
+
+
+def add_aihub_classes(spec):
     """class_map 56종 뒤에 AI Hub 폴더의 K-코드를 새 종류 번호로 붙임 (이미 있는 종류는 그대로)."""
     global NC
-    for d in sorted(os.listdir(root)):
-        cat = int(d[2:])
+    for d in aihub_dirs(spec):
+        cat = int(os.path.basename(d.rstrip("/\\"))[2:])
         if cat not in CAT2Y:
             CAT2Y[cat], Y2CAT[NC] = NC, cat
             NC += 1
@@ -108,10 +122,10 @@ def add_aihub_classes(root):
 def aihub_crops():
     """AI Hub 단일 알약 crop. image_id=-1이라 학습에만 쓰임."""
     out = []
-    for d in sorted(os.listdir(AIHUB)):
-        y = CAT2Y[int(d[2:])]
-        for f in sorted(os.listdir(os.path.join(AIHUB, d))):
-            out.append((-1, Image.open(os.path.join(AIHUB, d, f)).convert("RGB"), y))
+    for d in aihub_dirs(AIHUB):
+        y = CAT2Y[int(os.path.basename(d.rstrip("/\\"))[2:])]
+        for f in sorted(os.listdir(d)):
+            out.append((-1, Image.open(os.path.join(d, f)).convert("RGB"), y))
     print(f"AI Hub 알약 {len(out)}개 추가 (종류 {NC}개)")
     return out
 
@@ -131,16 +145,17 @@ def train_models(items):
     return [train_cls(items, seed=42 + i) for i in range(N_MODELS)]
 
 
-def train_cls(items, epochs=25, seed=42):
+def train_cls(items, epochs=25, seed=42, nc=None, tf=None):
     """적은 종류도 자주 보도록 종류별 균형 샘플링."""
     seed_all(seed)
+    nc, tf = nc or NC, tf or TF_TRAIN
     m = torchvision.models.resnet18(weights="IMAGENET1K_V1")
-    m.fc = nn.Linear(m.fc.in_features, NC)
+    m.fc = nn.Linear(m.fc.in_features, nc)
     m = m.to(DEV)
     labels = np.array([y for _, _, y in items])
-    cnt = np.bincount(labels, minlength=NC)
+    cnt = np.bincount(labels, minlength=nc)
     sampler = torch.utils.data.WeightedRandomSampler(1.0 / cnt[labels], len(items), replacement=True)
-    data = [(TF_TRAIN, im, y) for _, im, y in items]
+    data = [(tf, im, y) for _, im, y in items]
     loader = torch.utils.data.DataLoader(data, batch_size=32, sampler=sampler,
                                          collate_fn=lambda b: (torch.stack([tf(im) for tf, im, _ in b]),
                                                                torch.tensor([y for *_, y in b])))
@@ -159,10 +174,10 @@ def train_cls(items, epochs=25, seed=42):
 
 
 @torch.no_grad()
-def cls_probs(ms, pils):
+def cls_probs(ms, pils, tf=None, nc=None):
     if not pils:
-        return np.zeros((0, NC))
-    x = torch.stack([TF_EVAL(p) for p in pils]).to(DEV)
+        return np.zeros((0, nc or NC))
+    x = torch.stack([(tf or TF_EVAL)(p) for p in pils]).to(DEV)
     # 회전·뒤집기 4가지 평균 (TTA)
     p = sum(torch.softmax(m(torch.rot90(x, k, (2, 3))), 1) for m in ms for k in range(4)) / (4 * len(ms))
     return p.cpu().numpy()
@@ -245,10 +260,32 @@ def rows_for(img_id, box, conf, ycls, pcls, mode):
 MODES = ("yolo1", "yolo3", "cls3", "mix3")
 
 
-def run(weights, paths, name2id, m):
+def train_pair(items):
+    """PAIR 두 종류만 PAIR_SIZE로 학습하는 2종 분류기."""
+    a, b = CAT2Y[PAIR[0]], CAT2Y[PAIR[1]]
+    sub = [(i, im, int(y == b)) for i, im, y in items if y in (a, b)]
+    tr, ev = make_tfs(PAIR_SIZE)
+    print(f"2종 분류기 학습: {PAIR[0]} {sum(y == 0 for *_, y in sub)}개, {PAIR[1]} {sum(y == 1 for *_, y in sub)}개")
+    return [train_cls(sub, nc=2, tf=tr)], ev
+
+
+def apply_pair(pcls, pils, pair):
+    """두 종류 확률의 합은 그대로 두고, 둘 사이 비율만 2종 분류기로 다시 나눔."""
+    ms, ev = pair
+    a, b = CAT2Y[PAIR[0]], CAT2Y[PAIR[1]]
+    q = cls_probs(ms, pils, ev, 2)
+    s = pcls[:, a] + pcls[:, b]
+    pcls[:, a], pcls[:, b] = s * q[:, 0], s * q[:, 1]
+    return pcls
+
+
+def run(weights, paths, name2id, m, pair=None):
     res = {k: [] for k in MODES}
     for p, rgb, box, conf, ycls in detect(weights, paths):
-        pcls = cls_probs(m, [crop(rgb, *b) for b in box])
+        pils = [crop(rgb, *b) for b in box]
+        pcls = cls_probs(m, pils)
+        if pair:
+            pcls = apply_pair(pcls, pils, pair)
         for k in MODES:
             res[k] += rows_for(name2id(p), box, conf, ycls, pcls, k)
     out = {}
@@ -262,22 +299,26 @@ def run(weights, paths, name2id, m):
 def val(args):
     with open("splits/val_ids.txt", encoding="utf-8") as f:
         val_ids = [int(x) for x in f.read().split()]
-    m = train_models([it for it in gt_crops() if it[0] not in set(val_ids)])  # val은 학습에서 뺌
+    items = [it for it in gt_crops() if it[0] not in set(val_ids)]  # val은 학습에서 뺌
+    m = train_models(items)
+    pair = train_pair(items) if args.pair else None
     with open(f"{DATA}/coco_clean/annotations.json", encoding="utf-8") as f:
         n2i = {im["file_name"]: im["id"] for im in json.load(f)["images"]}
     vdir = f"{DATA}/yolo/images/val"
     paths = [os.path.join(vdir, f) for f in sorted(os.listdir(vdir))]
     gt = load_gt(f"{DATA}/coco_clean")
-    for k, df in run(args.yolo, paths, lambda p: n2i[os.path.basename(p)], m).items():
+    for k, df in run(args.yolo, paths, lambda p: n2i[os.path.basename(p)], m, pair).items():
         print(f"{k}: val mAP@[0.75:0.95] = {map_75_95(gt, df, val_ids):.4f} ({len(df)}줄)")
 
 
 def test(args):
-    m = train_models(gt_crops())  # 221장 전부로 학습
+    items = gt_crops()
+    m = train_models(items)  # 221장 전부로 학습
+    pair = train_pair(items) if args.pair else None
     tdir = "data/test_images"
     paths = [os.path.join(tdir, f) for f in sorted(os.listdir(tdir))]
     os.makedirs("submissions", exist_ok=True)
-    for k, df in run(args.yolo, paths, lambda p: int(os.path.splitext(os.path.basename(p))[0]), m).items():
+    for k, df in run(args.yolo, paths, lambda p: int(os.path.splitext(os.path.basename(p))[0]), m, pair).items():
         if k == "yolo1":
             continue
         df.to_csv(f"submissions/{args.exp}_{k}.csv", index=False)
@@ -293,7 +334,8 @@ if __name__ == "__main__":
     ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--extra", default=None)
-    ap.add_argument("--aihub", default=None, help="AI Hub crop 폴더 (K-xxxxxx 하위 폴더)")
+    ap.add_argument("--aihub", default=None, help="AI Hub crop 폴더 (K-xxxxxx 하위 폴더). 쉼표로 여러 개, K- 폴더 하나만도 됨")
+    ap.add_argument("--pair", action="store_true", help="써스펜/타이레놀ER만 PAIR_SIZE로 다시 가름 (--aihub 필요)")
     ap.add_argument("--group", action="store_true", help="cv를 조합(파일명 첫 _ 앞) 단위로 분할")
     a = ap.parse_args()
     DATA, SIZE, N_MODELS, EXTRA, AIHUB = a.data, a.size, a.n, a.extra, a.aihub

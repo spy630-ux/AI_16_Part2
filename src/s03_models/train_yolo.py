@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--device", default="mps")
+    ap.add_argument("--data", default="data/yolo/data.yaml", help="학습 data.yaml (val 채점은 VAL_DIR)")
     ap.add_argument("--weights", help="이미 학습한 가중치로 채점만")
     args = ap.parse_args()
 
@@ -61,7 +62,7 @@ def main():
     weights = args.weights
     if not weights:
         YOLO(args.model).train(
-            data="data/yolo/data.yaml",
+            data=args.data,
             imgsz=args.imgsz,
             epochs=args.epochs,
             batch=args.batch,
