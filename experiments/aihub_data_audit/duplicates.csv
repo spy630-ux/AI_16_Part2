@@ -1,0 +1,5 @@
+﻿kind,a,b,hamming
+near,ood18_crops_color/K-010221/K-010221_0_0_1_0_70_240_200.png,aihub_crops56/K-021771/K-021771_0_0_1_0_70_000_200.png,9
+near,ood18_crops_color/K-010221/K-010221_0_0_1_0_90_060_200.png,aihub_crops56/K-021771/K-021771_0_0_1_1_90_120_200.png,9
+near,ood18_crops_color/K-010221/K-010221_0_0_1_1_70_120_200.png,aihub_crops56/K-021771/K-021771_0_0_1_0_70_300_200.png,10
+near,ood18_crops_color/K-010221/K-010221_0_0_1_2_70_240_200.png,aihub_crops56/K-021771/K-021771_0_0_1_0_70_000_200.png,10
