@@ -1,6 +1,6 @@
 """AI Hub 단일 경구약제(TS 사진 + TL 라벨)에서 원하는 K-코드 알약만 잘라 저장.
 
-    python src/s02_data_aug/s01_crops/aihub_crops.py --ts "<원천데이터 폴더>" --tl data/aihub_labels --out data/aihub_crops
+    python src/s02_data_aug/s01_crops/aihub_crops.py --ts "<원천데이터 폴더>" --tl data/aihub_labels --out data/ood18_crops
 
 원본 사진(장당 ~1MB)은 풀지 않고 zip에서 바로 읽어, 박스 부분만 작게 저장한다.
 결과: {out}/K-xxxxxx/*.png  -> pill_cls.py --aihub {out} 로 학습에 추가.
@@ -26,14 +26,14 @@ def keep(name):
     return (rot // 20) % ROT_STEP == 0
 
 
-def boxes_from_labels(tl_dir):
+def boxes_from_labels(tl_dir, codes=OOD):
     """{K-코드/파일명.png: bbox} (TL zip 의 json 만 읽음)"""
     out = {}
     for z in glob.glob(os.path.join(tl_dir, "*.zip")):
         zf = zipfile.ZipFile(z)
         for n in zf.namelist():
             k = os.path.basename(n)[2:8]
-            if n.endswith(".json") and k in OOD and keep(n):
+            if n.endswith(".json") and k in codes and keep(n):
                 d = json.loads(zf.read(n))
                 png = f"K-{k}/" + os.path.basename(n)[:-5] + ".png"
                 out[png] = d["annotations"][0]["bbox"]
@@ -44,10 +44,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ts", required=True)
     ap.add_argument("--tl", default="data/aihub_labels")
-    ap.add_argument("--out", default="data/aihub_crops")
+    ap.add_argument("--out", default="data/ood18_crops")
+    ap.add_argument("--codes", default=",".join(OOD), help="쉼표로 구분한 6자리 K-코드 (기본: 56종 밖 18종)")
     a = ap.parse_args()
 
-    boxes = boxes_from_labels(a.tl)
+    boxes = boxes_from_labels(a.tl, set(a.codes.split(",")))
     print(f"라벨에서 고른 사진 {len(boxes)}장")
     done = 0
     for z in sorted(glob.glob(os.path.join(a.ts, "*.zip"))):
