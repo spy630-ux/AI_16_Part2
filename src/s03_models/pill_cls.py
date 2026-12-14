@@ -44,7 +44,14 @@ AIHUB = None        # --aihub data/ood18_crops 이면 폴더(K-xxxxxx)마다 새
 TOPK = 3
 PAIR = (13395, 5886)  # --pair: 써스펜8시간이알서방정 / 타이레놀8시간이알서방정 (각인만 다름)
 PAIR_SIZE = 320       # 각인이 잘 보이도록 이 둘만 크게 다시 가름
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+if torch.cuda.is_available():
+    DEV = "cuda"
+elif torch.backends.mps.is_available():
+    DEV = "mps"
+else:
+    DEV = "cpu"
+
+print(f"Using device: {DEV}", flush=True)
 CMAP = pd.read_csv("splits/class_map.csv", encoding="utf-8-sig")
 CAT2Y = dict(zip(CMAP.category_id, CMAP.yolo_id))
 Y2CAT = dict(zip(CMAP.yolo_id, CMAP.category_id))
@@ -162,14 +169,58 @@ def train_cls(items, epochs=25, seed=42, nc=None, tf=None):
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 1e-3, total_steps=epochs * len(loader))
     lossf = nn.CrossEntropyLoss(label_smoothing=0.1)
+    import time
+
+    print("\n===== ResNet18 Training =====", flush=True)
+    print(f"Device: {DEV}", flush=True)
+    print(f"Classes: {nc}", flush=True)
+    print(f"Images: {len(items)}", flush=True)
+    print(f"Epochs: {epochs}", flush=True)
+    print(f"Batch size: 32", flush=True)
+    print(f"Batches per epoch: {len(loader)}", flush=True)
+
+    start = time.time()
     m.train()
-    for _ in range(epochs):
-        for x, y in loader:
-            loss = lossf(m(x.to(DEV)), y.to(DEV))
+
+    for epoch in range(epochs):
+        running_loss = 0.0
+        correct = 0
+        total = 0
+
+        for i, (x, y) in enumerate(loader, 1):
+            x, y = x.to(DEV), y.to(DEV)
+            logits = m(x)
+            loss = lossf(logits, y)
+
             opt.zero_grad()
             loss.backward()
             opt.step()
             sched.step()
+
+            running_loss += loss.item() * y.size(0)
+            correct += (logits.argmax(1) == y).sum().item()
+            total += y.size(0)
+
+            if i % 20 == 0 or i == len(loader):
+                print(
+                    f"Epoch {epoch+1:02d}/{epochs} | "
+                    f"Batch {i}/{len(loader)} | "
+                    f"Loss: {running_loss/total:.4f} | "
+                    f"Acc: {100*correct/total:.2f}%",
+                    flush=True
+                )
+
+        elapsed = time.time() - start
+        eta = elapsed / (epoch + 1) * (epochs - epoch - 1)
+
+        print(
+            f"Epoch {epoch+1}/{epochs} completed | "
+            f"Elapsed: {elapsed/60:.1f}m | "
+            f"ETA: {eta/60:.1f}m",
+            flush=True
+        )
+
+    print("Training completed!", flush=True)
     return m.eval()
 
 

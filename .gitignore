@@ -244,3 +244,7 @@ runs/
 # 알약 임베딩: 식약처 낱알 사진과 대회 크롭 캐시 (EXP-203)
 pill_catalog/
 embed_cache/
+
+# macOS and local backup files
+.DS_Store
+*.bak
