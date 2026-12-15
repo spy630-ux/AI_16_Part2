@@ -261,6 +261,10 @@ anchors = (
 
 assert len(anchors) == 374
 
+# FIX: Box Fusion float64 dtype compatibility
+anchors = anchors.copy()
+anchors[BOX] = anchors[BOX].astype("float64")
+
 total_updated = 0
 
 for iid in val_ids:
