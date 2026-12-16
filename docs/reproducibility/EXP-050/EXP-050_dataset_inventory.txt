@@ -1,0 +1,29 @@
+===== AI HUB DATA INVENTORY =====
+K-004378: 432
+K-005094: 432
+K-005886: 432
+K-006192: 72
+K-006563: 432
+K-010221: 432
+K-010224: 432
+K-012420: 216
+K-013395: 432
+K-018110: 432
+K-021026: 432
+K-022627: 72
+K-023203: 432
+K-023223: 72
+K-027653: 432
+K-029871: 432
+K-031705: 72
+K-033878: 432
+K-044199: 432
+
+Total AI Hub images: 6552
+GT images: 221
+GT annotations: 736
+GT categories: 56
+Estimated combined crops: 7288
+Recorded training crops: 7288
+Difference: 0
+===== INVENTORY FINISHED =====

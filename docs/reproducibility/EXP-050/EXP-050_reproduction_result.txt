@@ -1,0 +1,63 @@
+===== FULL PIPELINE REPRODUCIBILITY =====
+
+===== EXP-050A =====
+Original shape: (17028, 8)
+Reproduced shape: (17028, 8)
+annotation_id mismatches: 0
+image_id mismatches: 0
+category_id mismatches: 0
+
+Mean absolute difference:
+bbox_x    0.0
+bbox_y    0.0
+bbox_w    0.0
+bbox_h    0.0
+score     0.0
+dtype: float64
+
+Max absolute difference:
+bbox_x    0.0
+bbox_y    0.0
+bbox_w    0.0
+bbox_h    0.0
+score     0.0
+dtype: float64
+
+Exact data match: True
+Within tolerance: True
+Byte-level match: True
+Coverage check: True
+PASS: Full CSV data reproduced.
+
+===== EXP-050B =====
+Original shape: (17028, 8)
+Reproduced shape: (17028, 8)
+annotation_id mismatches: 0
+image_id mismatches: 0
+category_id mismatches: 0
+
+Mean absolute difference:
+bbox_x    0.0
+bbox_y    0.0
+bbox_w    0.0
+bbox_h    0.0
+score     0.0
+dtype: float64
+
+Max absolute difference:
+bbox_x    0.0
+bbox_y    0.0
+bbox_w    0.0
+bbox_h    0.0
+score     0.0
+dtype: float64
+
+Exact data match: True
+Within tolerance: True
+Byte-level match: True
+Coverage check: True
+PASS: Full CSV data reproduced.
+
+===== FINAL RESULT =====
+PASS: Full Pipeline Reproducibility
+===== AUDIT FINISHED =====

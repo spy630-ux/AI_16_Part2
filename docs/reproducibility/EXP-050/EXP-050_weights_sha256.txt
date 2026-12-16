@@ -1,0 +1,3 @@
+68bb173c7cc053dcbae40eec8bf1393b1586df6358f95ce427d981d5e6b9f7a1  runs/EXP-038-CLASS-AGNOSTIC-V2/weights/best.pt
+2861792565bd55ade6021c7586a01cbed229aa6ec948306185c0a7fb0c57fc60  runs/EXP-043-AP95-FINETUNE/weights/epoch15.pt
+41185cd54ddc14bc87e1ddc7dad8799cdee915c3d1a06057afde22238f1be950  runs/EXP-050/resnet18_74cls.pt

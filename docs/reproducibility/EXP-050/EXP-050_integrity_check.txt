@@ -1,0 +1,16 @@
+runs/EXP-038-CLASS-AGNOSTIC-V2/weights/best.pt: OK
+runs/EXP-043-AP95-FINETUNE/weights/epoch15.pt: OK
+runs/EXP-050/resnet18_74cls.pt: OK
+runs/EXP-050/class_map.json: OK
+runs/EXP-050/training_summary.json: OK
+runs/EXP-050/test_summary.json: OK
+runs/EXP-038-CLASS-AGNOSTIC-V2/args.yaml: OK
+runs/EXP-043-AP95-FINETUNE/args.yaml: OK
+src/s03_models/final_ensemble.py: OK
+src/s03_models/pill_cls.py: OK
+src/s03_models/box_fusion.py: OK
+splits/class_map.csv: OK
+splits/val_ids.txt: OK
+submissions/EXP-050A_cls3.csv: OK
+submissions/EXP-050B_cls3.csv: OK
+PASS: All 15 artifacts verified.
