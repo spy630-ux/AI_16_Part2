@@ -221,20 +221,93 @@ Result:
 
 **Warning:** 원본 실행 코드는 842장의 입력 이미지를 요구하며 기존 제출 CSV를 덮어쓸 수 있다. 대회 규정 확인 및 출력 경로 분리 전에는 실행하지 않는다.
 
-## 10. Independent Smoke Test
+## Independent Inference & Full Pipeline Reproducibility
 
-Status: BLOCKED / NOT EXECUTED
+**Status: PASS**
 
-Blocking Reasons:
+### 1. Independent Smoke Test
 
-1. 독립 Worktree의 데이터 디렉터리 누락
-2. 원본 코드의 입력 이미지 842장 고정 조건
-3. 기존 제출 CSV 및 메타데이터 덮어쓰기 위험
-4. 대회 규정 및 외부 데이터 사용 조건 미확인
-5. 허용된 독립 예시 이미지 미확정
+고정 커밋을 기반으로 구성한 독립 Worktree에서 EXP-038, EXP-043, EXP-050 원본 가중치를 사용하여 5장의 학습 예시 이미지에 대한 추론을 수행하였다.
 
-실제 독립 추론은 수행하지 않았다. 가중치 재학습, 파라미터 변경 및 신규 Kaggle 제출도 진행하지 않았다.
+| 항목 | 결과 |
+|---|---:|
+| 입력 이미지 | 5장 |
+| EXP-050A 출력 | 72행 |
+| EXP-050B 출력 | 72행 |
+| 누락 이미지 | 0장 |
+| 예측 클래스 종류 | 24 |
+| Physical Anchor Boxes | 24개 |
+| Updated Boxes | 23개 |
+| 전체 추론 시간 | 1.5447초 |
+| 실행 결과 | PASS |
 
+본 검증은 독립 실행 환경에서의 모델 로딩, 객체 검출, 분류, Bounding Box Fusion 및 CSV 생성 기능을 확인하기 위한 Smoke Test이며, 독립적인 일반화 성능 평가는 아니다.
+
+### 2. Full Pipeline Reproduction
+
+원본 가중치 및 모델 파라미터를 변경하지 않고 기존 Test 이미지 842장에 대한 전체 추론 파이프라인을 재실행하였다.
+
+기존 제출 파일의 덮어쓰기를 방지하기 위해 별도 Audit 디렉터리에 결과를 저장하였다.
+
+| 항목 | EXP-050A | EXP-050B |
+|---|---:|---:|
+| 기존 CSV 행 수 | 17,028 | 17,028 |
+| 재현 CSV 행 수 | 17,028 | 17,028 |
+| 고유 이미지 ID | 842 | 842 |
+| 누락 이미지 | 0 | 0 |
+| ID 불일치 | 0 | 0 |
+| Category ID 불일치 | 0 | 0 |
+| Bounding Box 최대 절대 오차 | 0.0 | 0.0 |
+| Confidence Score 최대 절대 오차 | 0.0 | 0.0 |
+| Exact Data Match | True | True |
+| Within Tolerance | True | True |
+| Byte-level Match | True | True |
+| Coverage Check | True | True |
+
+전체 추론 과정에서 생성된 EXP-050A 및 EXP-050B CSV는 기존 Kaggle 제출 CSV와 바이트 단위까지 완전히 동일하였다.
+
+### 3. Inference Runtime
+
+| 처리 단계 | 기존 실행 | 재현 실행 |
+|---|---:|---:|
+| Base Pipeline | 101.8691초 | 75.9447초 |
+| Secondary Detector | 58.8717초 | 47.4541초 |
+| Box Fusion | 0.6376초 | 0.6568초 |
+| Total | 161.3783초 | 124.0555초 |
+
+기존 실행 대비 전체 처리 시간이 약 23.13% 감소하였다. 다만 모델 최적화 및 파라미터 변경을 수행하지 않았으므로 해당 시간 차이는 실행 환경에 따른 변동으로 기록한다.
+
+### 4. Post-inference Artifact Integrity
+
+전체 추론을 완료한 후 모델 가중치, 학습 설정, 메타데이터, 원본 코드, 분할 파일 및 기존 제출 CSV의 SHA256을 재검증하였다.
+
+총 15개 아티팩트가 모두 기존 해시와 일치하였으며, 원본 파일이 변경되지 않았음을 확인하였다.
+
+### 5. Final Audit Status
+
+- Artifact Integrity: PASS (15/15)
+- Weight SHA256 Verification: PASS
+- Checkpoint Structure: PASS
+- Class Mapping Reproducibility: PASS
+- Dataset Inventory: PASS (Count Match)
+- CSV Controlled Experiment: PASS
+- Independent Inference: PASS
+- Full Pipeline Reproducibility: PASS
+- Byte-level CSV Reproducibility: PASS
+- Original File Preservation: PASS
+- External Data Usage Compliance: NOT VERIFIED
+
+### 6. Conclusion
+
+EXP-050A 및 EXP-050B의 원본 가중치를 재학습 없이 확보하고, 고정 커밋 기반 독립 실행 환경에서 전체 추론 파이프라인을 재현하였다.
+
+기존 제출 CSV와 재생성된 CSV의 전체 행, 클래스 정보, Bounding Box 좌표 및 Confidence Score가 완전히 동일하였으며, 파일의 SHA256까지 일치하였다.
+
+이를 통해 기존 Public Score 0.96255를 기록한 EXP-050B 모델의 제출 결과를 동일하게 재생성할 수 있음을 입증하였다.
+
+새로운 Kaggle 제출, 추가 학습 및 파라미터 튜닝은 수행하지 않았다.
+
+단, 공식 대회 규정 및 외부 데이터 사용 조건에 대한 확인 증빙은 별도 보완이 필요하며, 이번 기술적 재현 결과가 규정 준수를 입증하는 것은 아니다.
 ## 11. Audit Evidence
 
 | File | Description |
