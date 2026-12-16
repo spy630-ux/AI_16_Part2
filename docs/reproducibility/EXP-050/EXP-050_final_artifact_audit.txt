@@ -1,0 +1,52 @@
+===== EXP-050 FINAL ARTIFACT AUDIT =====
+
+[1] Git Commit
+Current: 27b39b4da1996f6ba698af79a6577e4da28ace29
+PASS: Fixed commit verified.
+
+[2] GT Dataset Inventory
+Standard validation IDs: 34
+Expected GT crops: 736
+
+Path: data/coco_clean/annotations.json
+Images: 221
+GT crops: 736
+Non-val crops: 631
+Val crops: 105
+Combined crops: 7288
+Recorded crops: 7288
+Difference: 0
+PASS: Crop count matches.
+
+Matched GT datasets: 1
+$HOME/AI_16_Part2/data/coco_clean/annotations.json
+
+[3] Detector Configuration
+Copied: runs/EXP-038-CLASS-AGNOSTIC-V2/args.yaml
+SHA256: 1bb785ac91cf98cf2f67ea82065c3c223cf7e097b387d5b285a96dffce152352
+PASS: runs/EXP-038-CLASS-AGNOSTIC-V2/args.yaml
+Copied: runs/EXP-043-AP95-FINETUNE/args.yaml
+SHA256: 6c28289a5d7ca1762265dcf916a0495fd58b140d58a322685012d8ac7ede5226
+PASS: runs/EXP-043-AP95-FINETUNE/args.yaml
+
+[4] Metadata Integrity
+PASS: runs/EXP-050/class_map.json
+PASS: runs/EXP-050/training_summary.json
+PASS: runs/EXP-050/test_summary.json
+
+[5] Original Artifact Manifest
+3e672c18fcbe3fa62287a2ea11663ed3a958a39cb327b094e51188abaab2ad4a src/s03_models/final_ensemble.py
+beef9d2ef0dac17f665f6e92fae5c3990edd4bf2a23e350b621800f3d1228467 src/s03_models/pill_cls.py
+311a064ffa517d67edfd732ce755c21f3dcbe351a3f263e1f35e02f68f10728c src/s03_models/box_fusion.py
+c67f023ede5f1b280d9d8de04c56e6c8c7d898140a4838fad04328f5aab8cf4b splits/class_map.csv
+a1c044bcaa2a8821aeb4e91019c7ccefb0a7a1edd467231c129a3f1d0619e8c2 splits/val_ids.txt
+69306d6020cd1efb123650cd4c0ebbbf8b09f56748ef1299f69dbba02898463a submissions/EXP-050A_cls3.csv
+9aa0063225854a844aec492a5749ac82b6d45cc5d7af8d8cfaab412d0ed59324 submissions/EXP-050B_cls3.csv
+
+[6] Smoke Test Readiness
+Local data directory: False
+Competition rule verification: PENDING
+Approved sample images: PENDING
+Independent inference: NOT EXECUTED
+
+===== FINAL ARTIFACT AUDIT FINISHED =====

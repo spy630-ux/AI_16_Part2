@@ -1,0 +1,12 @@
+===== AI HUB MAPPING AUDIT =====
+Expected classes: 18
+Actual class folders: 19
+
+Expected IDs: [4378, 5094, 5886, 6192, 6563, 10221, 10224, 12420, 18110, 21026, 22627, 23203, 23223, 27653, 29871, 31705, 33878, 44199]
+Actual IDs: [4378, 5094, 5886, 6192, 6563, 10221, 10224, 12420, 13395, 18110, 21026, 22627, 23203, 23223, 27653, 29871, 31705, 33878, 44199]
+
+Missing IDs: []
+Extra IDs: [13395]
+
+REVIEW: Class mapping mismatch.
+===== AUDIT FINISHED =====
