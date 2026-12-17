@@ -57,6 +57,60 @@ EXP-050B부터 065까지는 0.962~0.965 사이에서 더 오르지 않았습니�
 
 ![test와 가장 가까운 조합 사진 3쌍](figures/aihub_combo/test_closest_pairs.jpg)
 
+### 4.1 추가 점검 (EXP-068 이후)
+
+1. **Label Permutation Test**: EXP-066과 같은 crop 30,800개와 같은 설정(6 epoch)으로 학습하되, 라벨만 무작위로 섞었습니다. 평가는 val 34장의 알약 105개로 했습니다.
+
+   | 분류기 | val top-1 | val top-3 | val mAP75-95 |
+   |---|---|---|---|
+   | 조합 데이터 없음 (단일 18종만) | 1.000 | 1.000 | 0.9778 |
+   | EXP-066 (조합 데이터 추가) | 1.000 | 1.000 | 0.9777 |
+   | 라벨을 섞은 모델 | 0.000 | 0.067 | 0.0065 |
+   | 무작위로 찍었을 때 (1/74) | 0.014 | 0.041 | - |
+
+   라벨을 섞으면 찍는 수준으로 떨어집니다. 분류기는 라벨과 관계없는 단서(배경, 파일 순서, val 사진)로 맞히는 것이 아닙니다.
+
+2. **Grad-CAM / Saliency**: 분류기가 crop의 어디를 보고 판단했는지 확인했습니다.
+   - val 알약 105개에서 Grad-CAM 무게가 알약 박스 안에 있는 비율: 조합 데이터 없음 0.918, EXP-066 0.920, 라벨을 섞은 모델 0.809. 균일하게 퍼졌을 때 기대값은 0.743입니다.
+   - 제대로 학습한 두 모델은 알약 몸체와 각인을 봅니다. 라벨을 섞은 모델은 배경과 가장자리로 퍼집니다.
+   - EXP-062 -> EXP-066에서 종류가 바뀐 박스는 121개입니다(확신 0.5 이상). 이 가운데 종류별 8개를 보면, 두 모델 모두 같은 각인 부분(TYLENOL, Q25, ZLT-100 등)을 보고 있습니다. 달라진 것은 그 각인을 어느 종류로 읽느냐입니다.
+
+   ![종류가 바뀐 test 박스의 Grad-CAM](figures/aihub_combo/gradcam_changed.jpg)
+   ![val 알약 Grad-CAM, 라벨을 섞은 모델과 비교](figures/aihub_combo/gradcam_val.jpg)
+
+3. **알약 crop 단위 비교**: 사진 단위가 아니라 알약 하나하나를 비교했습니다.
+   - EXP-068의 test 박스 3,424개를 잘랐습니다.
+   - 비교 대상은 조합 crop 23,588개, 단일 18종 crop 6,552개, 대회 train/val 알약 765개입니다.
+   - 32×32 컬러로 줄인 뒤 평균 절대 차이(0~255)를 쟀습니다.
+
+   | 비교 | 최소 | 하위 1% | 하위 5% | 중앙값 |
+   |---|---|---|---|---|
+   | test -> 조합 crop | 0.42 | 0.61 | 0.77 | 2.01 |
+   | test -> 조합 crop 765개 표본 (20회 평균) | 0.57 | 0.83 | 1.12 | 4.91 |
+   | test -> 대회 train 알약 | 0.61 | 0.75 | 0.92 | 3.88 |
+   | 대회 train -> 조합 crop | 0.42 | 0.52 | 0.69 | 2.38 |
+   | test -> 단일 18종 crop | 9.14 | 10.18 | 11.42 | 16.67 |
+
+   | 같은 알약으로 볼 만한 거리 | test 알약 중 조합 crop | test 알약 중 대회 train | test 사진 중 조합 (알약 1개 이상) | test 사진 중 대회 train (알약 1개 이상) |
+   |---|---|---|---|---|
+   | 1.0 미만 | 14.3% | 7.8% | 373 / 842장 | 222 / 842장 |
+   | 2.0 미만 | 49.7% | 24.4% | 783 / 842장 | 486 / 842장 |
+
+   **발견**
+   - AI Hub는 조합 사진을 찍을 때 알약 몇 개를 같은 자리에 둔 채, 한두 개만 바꿔 가며 찍었습니다.
+   - 그래서 test 사진과 조합 사진은 사진 전체로는 다릅니다. 그래도 그 안의 알약 2~3개는 같은 알약이 같은 자리, 같은 조명으로 찍혀 있습니다(아래 그림).
+   - 이것은 대회 데이터 자체에도 있는 구조입니다. 대회 train만으로도 test 사진 222장에 이런 알약이 있습니다. 대회 train과 조합 데이터 사이도 마찬가지입니다(1.0 미만 21%).
+   - 장수를 맞춰 비교하면(765개 표본) test와의 거리는 대회 train과 비슷합니다. 조합 데이터가 대회 train보다 test에 특별히 가까운 것이 아닙니다. 같은 촬영 세트의 사진이 많아서 겹치는 알약이 늘어난 것입니다.
+   - 단일 18종 crop은 이런 겹침이 없습니다(최소 9.14).
+
+   **해석**
+   - 조합 데이터는 test 라벨이나 test 사진을 쓰지 않았습니다. 그래도 test와 같은 촬영 세션의 알약을 많이 담고 있습니다.
+   - 따라서 EXP-068의 높은 점수 일부는 "같은 알약을 이미 본 효과"일 수 있습니다.
+   - 처음 보는 알약 사진에서 같은 성능을 기대하기는 어렵습니다.
+
+   ![test 알약과 가장 가까운 조합 crop (왼쪽 test, 오른쪽 조합)](figures/aihub_combo/crop_closest_pairs.jpg)
+   ![가장 가까운 3쌍의 원본 사진 전체 (왼쪽 test, 오른쪽 조합)](figures/aihub_combo/crop_closest_full.jpg)
+
 ## 5. 실험 결과
 
 | 실험 | 바꾼 것 | 박스 | 종류 분류 | Kaggle |
@@ -152,6 +206,7 @@ val 박스 점수 (클래스 구분 없음, 34장)
 1. **같은 출처의 외부 데이터**
    - 조합 데이터는 대회 사진과 같은 AI Hub 데이터셋에서 같은 장비로 찍은 사진입니다.
    - 사진과 조합은 겹치지 않지만, 분포가 같아서 효과가 컸습니다.
+   - 알약 단위로는 test와 같은 촬영 세션의 같은 알약이 들어 있습니다(4.1 참고). 대회 train도 같은 구조입니다. 그래도 1.0 점수를 실제 환경 성능으로 보면 안 됩니다.
 2. **18종 선정**
    - 18종은 test 사진을 보고 "학습 데이터에 없는 약"을 직접 찾아서 정했습니다.
    - test 라벨은 쓰지 않았고 규칙에도 막는 조항이 없지만, 과정은 `experiments/aihub_ood_classes.md`, `experiments/ood_test_pills.md`에 공개했습니다.
@@ -172,6 +227,9 @@ val 박스 점수 (클래스 구분 없음, 34장)
 | 6. EXP-066 | `python src/s05_inference/ens_cls.py submissions/EXP-062_cls3.csv <out>/EXP-066_base_cls3.csv submissions/EXP-066_cls3.csv 1` | `EXP-066_cls3.csv` |
 | 7. 탐지기 학습 | `python src/s03_models/train_det_combo.py <038 best.pt> <prep_mediseg_train.py로 만든 폴더> data/combo/train_combo.txt <runs>` | `det_combo/weights/best.pt` |
 | 8. EXP-068 | `python src/s05_inference/make_068.py <repo 절대경로> <det.pt> <cls.pt> <out.csv>` | `EXP-068_cls3.csv` |
+| 9. Label Permutation Test | `python src/s04_evaluation/leakage/permutation_test.py . <038 best.pt> <base.pt> <resnet18_combo.pt> <out>` | `permutation_test.csv`, `resnet18_permuted.pt` (약 15분) |
+| 10. Grad-CAM | `python src/s04_evaluation/leakage/gradcam.py . <base.pt> <resnet18_combo.pt> submissions/EXP-062_cls3.csv submissions/EXP-066_cls3.csv <out> <resnet18_permuted.pt>` | `gradcam_changed.jpg`, `gradcam_val.jpg`, `gradcam_val.csv` |
+| 11. 알약 crop 비교 | `python -I src/s04_evaluation/leakage/crop_overlap.py . submissions/EXP-068_cls3.csv <out>` | `crop_overlap_summary.csv`, `crop_closest_*.jpg` |
 
 - EXP-062·063은 `src/s05_inference/make_boxfix.py`, EXP-064·067은 `src/s05_inference/ens_cls.py`로 만들었습니다.
 - val 박스 비교(6.1 표)는 `src/s04_evaluation/robustness/box_ens.py`, 치우침 보정 확인(6.2)은 `box_bias.py`입니다.
