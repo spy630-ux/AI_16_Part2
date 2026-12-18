@@ -23,7 +23,10 @@ gt = p.load_gt("data/coco_clean")
 tpaths = sorted(str(f) for f in (ROOT / "data/test_images").iterdir() if f.stem.isdigit())
 assert len(tpaths) == 842
 
-for name, spec, ep in [("base", "data/ood18_crops_color", 25), ("combo", "data/ood18_crops_color,data/combo_crops", 6)]:
+RUNS = [("base", "data/ood18_crops_color", 25), ("combo", "data/ood18_crops_color,data/combo_crops", 6)]
+if len(sys.argv) > 4:  # leave-combo-out: python train_cls_combo.py <repo> <038 best.pt> <out_dir> data/combo_crops_lco
+    RUNS = [("combo_lco", "data/ood18_crops_color," + sys.argv[4], 6)]
+for name, spec, ep in RUNS:
     p.AIHUB = spec
     p.add_aihub_classes(spec)
     items = [it for it in p.gt_crops() if it[0] not in val_ids]
@@ -34,6 +37,6 @@ for name, spec, ep in [("base", "data/ood18_crops_color", 25), ("combo", "data/o
     with torch.inference_mode():
         df = p.run(W1, vpaths, lambda x: n2i[os.path.basename(x)], [m])["cls3"]
         print(name, "val mAP75-95 %.4f" % p.map_75_95(gt, df, sorted(val_ids)), flush=True)
-        if name == "combo":
-            p.run(W1, tpaths, lambda x: int(Path(x).stem), [m])["cls3"].to_csv(OUT / "EXP-066_base_cls3.csv", index=False)
+        if name.startswith("combo"):
+            p.run(W1, tpaths, lambda x: int(Path(x).stem), [m])["cls3"].to_csv(OUT / f"EXP-066_base_cls3{name[5:]}.csv", index=False)
             print("test 저장", flush=True)
