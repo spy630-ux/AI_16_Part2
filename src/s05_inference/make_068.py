@@ -5,6 +5,7 @@ import os, sys
 from pathlib import Path
 
 REPO, DET, CLS, OUTF = sys.argv[1:5]
+CROPS = sys.argv[5] if len(sys.argv) > 5 else "data/combo_crops"  # leave-combo-out: data/combo_crops_lco
 SRC = Path(__file__).parents[1]
 sys.argv = [sys.argv[0], REPO, "out_boxens"]  # box_ens(stress)가 import 때 sys.argv를 읽음
 sys.path[1:1] = [str(SRC / "s04_evaluation/robustness"), str(SRC / "s03_models")]
@@ -19,7 +20,7 @@ COLS = ["bbox_x", "bbox_y", "bbox_w", "bbox_h"]
 p.DATA, p.SIZE, p.N_MODELS, p.EXTRA = "data", 224, 1, None
 p.TF_TRAIN, p.TF_EVAL = p.make_tfs(224)
 p.MODES = ("cls3",)
-p.AIHUB = "data/ood18_crops_color,data/combo_crops"
+p.AIHUB = "data/ood18_crops_color," + CROPS
 p.add_aihub_classes(p.AIHUB)
 sd = torch.load(CLS, map_location="cpu")
 m = torchvision.models.resnet18()
