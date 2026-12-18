@@ -112,7 +112,7 @@ AI Hub 추출 보고의 10,497장은 필터링 전 수량이며 10,323장은 탐
 
 ### Phase 4-A 결과 (2026-12-18, AI 육안 검수 보고 기준 — 조건부 PASS)
 
-첨부 로컬 `018_exp068_dupcheck/PHASE4_REPORT.md` 원문을 검토했다. Grok은 갤러리 타일 및 발표용 비교 이미지를 실제로 열람하여 A–E를 부여했다고 보고했다. Phase 3 결과는 변경하지 않았다. 아래는 보고서 집계이며, 이 PR 작성자가 원본 이미지·갤러리·판정 CSV를 직접 확인한 결과는 아니다. 당시 사람 독립 검수는 미완료였으며 아래 Phase 4-B에서 완료 결과를 추가했다.
+첨부 로컬 `018_exp068_dupcheck/PHASE4_REPORT.md` 원문을 검토했다. Grok은 갤러리 타일 및 발표용 비교 이미지를 실제로 열람하여 A–E를 부여했다고 보고했다. Phase 3 결과는 변경하지 않았다. 아래는 당시 보고서 집계이며, 원본 이미지·갤러리는 이번 최종 업데이트에서도 직접 재검증하지 않았다. 통합 300쌍 집계와 방법별 후보 집계는 이번 최종 업데이트에서 첨부 AI CSV로 교차 확인했다. 당시 사람 독립 검수는 미완료였으며 아래 Phase 4-B에서 완료 결과를 추가했다.
 
 #### 검수 범위 및 판정 분포
 
@@ -167,7 +167,7 @@ A/E는 모두 0. pHash는 해당 후보군에서 B 판정 비중이 높았고, �
 
 #### 로컬 산출물
 
-`PHASE4_REPORT.md`, `phase4_out/phase4_visual_judgments.csv`, `train_candidates_union.csv`, `val_candidates_union.csv`, `phase4_tally.json`, `gallery/*.jpg`, `present/01`–`05`. 위 파일 중 본 업데이트에서 직접 읽은 것은 첨부 보고서 원문뿐이다. 이미지 및 CSV는 Git에 첨부하지 않는다.
+`PHASE4_REPORT.md`, `phase4_out/phase4_visual_judgments.csv`, `train_candidates_union.csv`, `val_candidates_union.csv`, `phase4_tally.json`, `gallery/*.jpg`, `present/01`–`05`. 당시 Phase 4-A 업데이트에서는 첨부 보고서만 읽었다. 이번 최종 업데이트에서는 제공된 AI 판정 CSV를 직접 대조하고 원본 그대로 증빙 폴더에 추가했다. 원천·갤러리·발표 이미지는 첨부하지 않는다.
 
 ### Phase 4-B 당초 계획 (이력)
 
