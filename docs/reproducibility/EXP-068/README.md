@@ -26,7 +26,7 @@ EXP-050B 재현 기록은 [../EXP-050/README.md](../EXP-050/README.md)에 있습
 | `EXP-068_det_best.pt` | 18 MB | `7889bca2361e09a26e571214c95d264ef4b428a5f2d13790df9bf77a73fdb634` |
 | `EXP-068_resnet18_combo.pt` | 43 MB | `0cd650a029157bb0dc4536456eb544860770181d67fb7aa7144e42b6c1297063` |
 
-- 받는 곳: **팀 공유 드라이브 (TODO: 링크)**
+- 받는 곳: [팀 공유 드라이브 EXP-068 폴더](https://drive.google.com/drive/folders/1UInX-5pRKFzVo03-rGsDZXOi9P5-hOT3)
 - 확인: 가중치를 repo 루트에 두고 `sha256sum -c docs/reproducibility/EXP-068/EXP-068_weights_sha256.txt`
 
 ## 4. 데이터
