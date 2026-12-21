@@ -1,168 +1,86 @@
-<div align="center">
+# Health Eat | 경구약제 이미지 인식
 
-# Health Eat | 알약 객체 탐지
+코드잇 AI 엔지니어 16기 · Part 2 · 2팀  |  2026.12.07 – 12.23
 
-**사진 한 장에서 알약의 위치와 종류를 탐지하는 AI 프로젝트**
+한 장의 사진에서 최대 4개 알약의 위치와 종류를 찾습니다. YOLO11s가 알약의 위치를 찾고 ResNet18이 각 영역을 74종으로 분류합니다. 대회 지표는 **mAP@[0.75:0.95]**입니다.
 
-코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
-2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
+**[팀 보고서 PDF](docs/Health_Eat_Report.pdf)** · [PDF 다운로드](docs/Health_Eat_Report.pdf?raw=true) · [최고점 재현 명세](docs/reproducibility/EXP-068/README.md) · [제출 CSV](submissions/EXP-068_cls3.csv) · [개인 협업일지](https://app.notion.com/p/42cec96f448981a2af14dc80f066fb6f)
 
-[![오늘의 팀 진행 현황](assets/02_notices/today-button.svg)](NOTI_TODAY.md)
+| 12월 21일 기준 | 결과 |
+| --- | --- |
+| Kaggle Public 최고점 | **EXP-068 · 1.00000** |
+| Kaggle Private | 12월 22일 18시 공개 예정 |
+| 제출 파일 | 842장 · 예측 박스 3,424개 × 상위 3종 = 10,272행 |
+| 재현 범위 | 공유 가중치로 제출 CSV 재생성 확인 [#74](https://github.com/spy630-ux/AI_16_Part2/pull/74) |
 
-[프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할)
+> 교육용 프로토타입입니다. Public 점수는 대회 평가 범위에 한정되며 실제 복약 판단에 사용할 수 없습니다.
 
-</div>
+## EXP-068 재현
 
-| 탐지 클래스 | 이미지당 탐지 대상 | 표준 검증 이미지 | 합성 확장 패키지 |
-| :---: | :---: | :---: | :---: |
-| **56종** | **최대 4개** | **34장** | **2,495장** |
-
-> 합성 데이터는 패키지 등록 상태이며, 육안 검수·학습 사용 승인·대회 규정 검증은 완료되지 않았습니다.
-
-## 팀 작업 가이드
-
-> 작업하기 전에 [오늘의 팀 현황](NOTI_TODAY.md)과 [협업 규칙](CONTRIBUTING.md)을 먼저 확인하세요.
-
-**작업 순서:** 최신 main 확인 → 작업 브랜치 생성 → 기능별 폴더에서 작업 → 커밋·Push → PR 작성 및 팀원 리뷰 → Merge
+**제출 파일 검증**은 저장소 루트에서 Python 표준 라이브러리만으로 실행할 수 있습니다.
 
 ```bash
-# 기존 변경 파일은 먼저 커밋하거나 안전하게 백업합니다.
-git switch main
-git pull --ff-only origin main
-git switch -c exp/your-task
-# 작업 및 검증 후 변경 파일만 git add
-git commit -m "exp(model): 실험 내용"
-git push -u origin HEAD
+git clone https://github.com/spy630-ux/AI_16_Part2.git
+cd AI_16_Part2
+python docs/reproducibility/EXP-068/verify_submission.py
 ```
 
-### 어떤 폴더에 올리면 되나요?
+**공유 가중치 추론**에는 별도 데이터와 GPU 실행 환경이 필요합니다.
 
-| 작업 내용 | 저장 위치 |
-| --- | --- |
-| 데이터 다운로드 · 라벨 정제 · 분할 | [`src/s01_data/`](src/s01_data/) |
-| 합성 · 증강 · 데이터 검수 코드 | [`src/s02_data_aug/`](src/s02_data_aug/) |
-| 모델 정의 · 학습 · 분류기 | [`src/s03_models/`](src/s03_models/) |
-| 평가 · 지표 · 결과 시각화 코드 | [`src/s04_evaluation/`](src/s04_evaluation/) |
-| 추론 · 후처리 · 제출 생성 코드 | [`src/s05_inference/`](src/s05_inference/) |
-| ONNX 변환 · 의약품 사전 | [`src/s06_deployment/`](src/s06_deployment/) · [`src/s07_drug_db/`](src/s07_drug_db/) |
-| Android 앱 개발 | [별도 개발 브랜치](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) |
-| 데이터 버전 명세 · 분할 | [`datasets/`](datasets/) · [`splits/`](splits/) |
-| 실험 기록 · 제출 CSV · 문서 | [`experiments/`](experiments/) · [`submissions/`](submissions/) · [`docs/`](docs/) |
+1. [실행 환경](docs/reproducibility/EXP-068/EXP-068_requirements_freeze.txt)과 [재현 명세](docs/reproducibility/EXP-068/README.md)를 확인합니다. 기록된 환경은 Windows 11, Python 3.12.10, RTX 5070입니다.
+2. [공유 가중치 2개](https://drive.google.com/drive/folders/1UInX-5pRKFzVo03-rGsDZXOi9P5-hOT3)를 루트에 두고 [SHA256](docs/reproducibility/EXP-068/EXP-068_weights_sha256.txt)을 확인합니다.
+3. 대회 test 842장, 표준 val 34장 및 라벨, 외부 crop의 클래스 폴더를 준비합니다. [대회 데이터 준비](#시작하기)와 [외부 데이터 처리](experiments/aihub_combo_report.md)를 참고하세요.
+4. 다음 PowerShell 명령으로 새 파일을 생성하고 검증합니다. 기존 제출 파일은 그대로 둡니다.
 
-- 새 Python 파일은 기능에 맞는 폴더에 `snake_case.py`로 저장하고, 같은 역할의 코드를 중복 생성하지 않습니다.
-- 실제 데이터, ZIP, 가중치, 대용량 산출물 및 인증정보는 GitHub에 올리지 않습니다. 데이터 버전과 보관 위치를 기록합니다.
-- 폴더를 이동하거나 새 최상위 폴더를 만들기 전 팀에 공유하고 관련 import·실행 경로를 확인합니다. [상세 경로 안내](docs/repository-structure.md)
+```powershell
+$root = (Get-Location).Path
+$out = Join-Path $root "reproduced_068.csv"
+python src/s05_inference/make_068.py "$root" "$root/EXP-068_det_best.pt" "$root/EXP-068_resnet18_combo.pt" "$out"
+if ($LASTEXITCODE -eq 0) { python docs/reproducibility/EXP-068/verify_submission.py "$out" }
+```
 
-### PR 제출 전 확인
+[추론 코드](src/s05_inference/make_068.py) · [학습 설정](docs/reproducibility/EXP-068/EXP-068_detector_args.yaml) · [학습 결과](docs/reproducibility/EXP-068/EXP-068_detector_results.csv)
 
-- [ ] 작업 유형 · 변경 목적 · 변경 내용을 작성했나요?
-- [ ] 변경 파일이 적절한 폴더에 있으며 관련 없는 파일을 제외했나요?
-- [ ] 검증한 내용과 미검증 사항을 적었나요? (해당 시)
-- [ ] 실험인 경우 EXP 번호 · 데이터 버전 · 평가 결과를 [실험 로그](experiments/log.csv)에 기록했나요?
-- [ ] 다른 팀원에게 리뷰를 요청했나요?
+재학습 시에는 원본 데이터를 별도로 확보해야 합니다. 처음부터 학습한 모델의 바이트 일치 여부는 검증하지 않았습니다.
 
-일반 문서·폴더 정리에는 실험 정보가 필수가 아닙니다. [PR 작성 양식](.github/pull_request_template.md) · [전체 협업 규칙](CONTRIBUTING.md)
+## 주요 실험
 
----
+| 실험 | 변경 사항 | Public |
+| --- | --- | ---: |
+| EXP-002 | YOLO11n, 입력 960 | 0.70687 |
+| EXP-010 | 위치 탐지와 종류 분류 분리 | 0.74740 |
+| EXP-026 | 단일 알약 데이터로 56종에서 74종으로 확장 | 0.95749 |
+| EXP-050A / B | 단일 탐지기와 두 탐지기의 좌표 평균 비교 | 0.96029 / 0.96255 |
+| EXP-062 | 검증셋에서 측정한 박스 테두리 편차 보정 | 0.96484 |
+| EXP-066 | 조합 이미지에서 자른 알약 23,588개로 분류기 보강 | 0.98487 |
+| **EXP-068** | 조합 사진 10,323장으로 탐지기 미세조정, 좌우 반전 추론과 보정 | **1.00000** |
+| EXP-069 | 평가 조합과 유사한 조합을 제외하고 재학습 | 0.99586 |
 
-## 프로젝트 소개
+[계열별 실험 정리](experiments/experiments_summary.md) · [실험 로그](experiments/log.csv) · [좌표 앙상블 검증](docs/reproducibility/EXP-050/README.md) · [실환경 강건성](experiments/robustness_mediseg.md)
 
-**Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 목표로 하는 헬스케어 서비스 프로젝트입니다.
+## 데이터와 검증 한계
 
-| 입력 | 처리 | 출력 |
-| --- | --- | --- |
-| 알약 이미지 | 객체 탐지 · 분류 · 후처리 | 알약별 클래스, 바운딩 박스, 신뢰도 |
-| 카메라/갤러리 이미지 | 온디바이스 ONNX 추론 (Android) | 탐지 결과 및 의약품 정보 |
+- [DATA-V2](datasets/DATA-V2/README.md)의 학습 196장과 검증 34장을 사용했습니다. 검증셋에는 추가 18종이 없고 박스 보정에도 사용하므로 독립적인 74종 평가에는 한계가 있습니다.
+- [신규 클래스 후보](experiments/aihub_ood_classes.md)는 test 이미지의 각인과 모양을 관찰해 선정했습니다. 팀 기록상 test 라벨은 학습에 사용하지 않았습니다. AI Hub 조합 데이터는 TS/TL 1, 3–8을 사용했고 금지 파일 `TS_2_조합.zip`, `TL_2_조합.zip`은 제외했습니다.
+- [독립 감사](experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)에서 train·val과 재구축 조합 이미지 2,374,290쌍의 파일 및 RGB 완전 일치는 0건으로 보고됐습니다. 원 학습 목록과의 동일성 및 실제 촬영 세션은 미확인입니다.
+- [EXP-069](experiments/aihub_combo_report.md)는 EXP-062 예측으로 평가 조합을 추정했습니다. 사진 수도 10,323장에서 4,843장으로 줄어 Public 차이 0.00414를 유사 조합만의 영향으로 해석하기 어렵습니다.
 
-대회에서 사용하는 평가지표는 **mAP@[0.75:0.95]**입니다. 높은 IoU 기준에서 정확한 박스 위치와 클래스 구분이 중요합니다.
+## 팀원 및 개인 협업일지
 
-> 이 프로젝트는 교육용 프로토타입이며, 의약품 판별 결과가 전문적인 의학적 판단을 대체하지 않습니다.
+[개인 협업일지 전체 보기](https://app.notion.com/p/42cec96f448981a2af14dc80f066fb6f)에서 **제출자**를 기준으로 팀원별 기록을 확인할 수 있습니다. Notion 및 공유 드라이브는 접근 권한이 필요할 수 있습니다.
 
-### 프로젝트 바로가기
-
-| 문서 | 내용 |
-| --- | --- |
-| [오늘의 팀 현황](NOTI_TODAY.md) | 오늘의 작업 · 진행 상황 · 다음 액션 |
-| [팀 Notion](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11) | 팀 일정 · 업무 · 의사결정 |
-| [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
-| [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
-| [Kaggle 제출 파일](submissions/) | 제출 CSV 및 후처리 결과 |
-| [Android 앱](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) | 별도 개발 브랜치 · 모바일 추론 및 빌드 안내 |
-| [협업 규칙](CONTRIBUTING.md) · [저장소 구조](docs/repository-structure.md) | 브랜치 · PR · 경로 이전 안내 |
-
-## 데이터 버전
-
-| 버전 | 실제 train | 실제 val | 실제 제외 | 합성 train / val | 주요 변경 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| [DATA-V1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V1) | 187 | 34 | 11 | — | 라벨 오류 이미지 제외 및 오타 1건 수정 (#5) |
-| [DATA-V2](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2) | 196 | 34 | 2 | — | 제외 이미지 9장 박스 복구 (#21) |
-| [DATA-V2.1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2.1) | 196 | 34 | 2 | — | 복구 박스 3개 크기 보정, 다운로드 코드 분리 |
-| [DATA-V3-AUG150](datasets/DATA-V3-AUG150/README.md) | V2.1 별도 참조 | 표준 34 유지 | — | 1,996 / 499 | 별도 합성 확장 패키지 (#39) |
-
-### DATA-V3-AUG150
-
-- 합성 이미지 **2,495장**, 객체 **8,400개**, 클래스 **56종**
-- 실제 DATA-V2.1은 별도로 관리하며 합성 val 499장은 표준 실제 val 34장을 대체하지 않습니다.
-- 패키저 무결성 보고값 PASS, 표본 검수 0/162 및 전체 육안 검수 미완료(2026-12-10 패키징 보고서 기준).
-- 학습 사용 및 외부 데이터 대회 규정 승인 여부는 미확정입니다. 기존 실험 기록은 승인 자체를 의미하지 않습니다.
-
-[데이터 인덱스](datasets/README.md) · [검수 상태 및 SHA256](datasets/DATA-V3-AUG150/README.md) · [증강 코드](src/s02_data_aug/)
-
-실제 데이터 ZIP·가중치·실행 산출물은 팀 공유 Drive에 보관합니다. 접근 경로는 팀 Notion을 참고하세요.
-
-## 실험 및 평가
-
-표준 실제 validation은 34장으로 고정해 비교합니다. Kaggle 제출 점수와 로컬 validation 점수는 구분합니다.
-
-### 실험 번호 부여 규칙
-
-실험 번호는 `EXP-XXX` 형식으로 관리합니다. 첫 번째 숫자는 모델 계열, 뒤의 두 자리는 해당 계열의 실험 번호입니다.
-
-| 실험 번호 범위 | 모델 계열 | 예시 |
-| --- | --- | --- |
-| `EXP-0XX` | YOLO | EXP-001, EXP-022 |
-| `EXP-1XX` | SSDLite320 | EXP-101, EXP-105 |
-| `EXP-2XX` | Faster R-CNN | EXP-201 |
-| `EXP-3XX` | Cascade R-CNN | EXP-301 |
-
-### 주요 실험 기록 — 모델별 최신 실험 (2026-12-11 기준)
-
-| 모델 계열 | 최신 실험 | 데이터 | Val mAP75–95 | Kaggle | 주요 변경 및 결과 |
-| --- | --- | --- | ---: | ---: | --- |
-| YOLO | **EXP-022** | DATA-V2.1 + AI Hub 10종 | 0.9870 | 0.83703 | 56→66종 분류기, 실제 crop 2,880장 추가 및 라벨 3박스 보정 |
-| SSDLite320 | **EXP-105** | DATA-V2.1 + AUG150 | 0.8262 | — | 미학습 알약 15종 예측 박스 448개 제거, 실제 val 후처리 점수 유지 |
-| Faster R-CNN | **EXP-203** | DATA-V2.1 + AUG150 + 식약처 | 0.9722 | — | Faster R-CNN 박스 + ResNet34 임베딩 분류 |
-| Cascade R-CNN | **EXP-304** | DATA-V3 | 0.4073 (실제 val) | — | 합성 val 성능과 실제 val 성능의 격차 확인 |
-
-최신 실험은 [실험 로그](experiments/log.csv)에서 각 계열의 가장 큰 실험 번호를 기준으로 표시합니다. **최고 점수나 최종 채택 모델을 의미하지 않습니다.** 점수가 비어 있으면 미기록, 대기는 제출 결과 대기 상태입니다. EXP-022의 0.83703은 팀원 보고값이며 기존 표준 val에는 신규 10종이 포함되지 않습니다. [상세 실험](experiments/aihub_ood_classes.md). EXP-301의 Kaggle Public Score는 2026-12-11 실제 리더보드 확인값 0.72416입니다.
-
-<details>
-<summary>이전 주요 실험 기록</summary>
-
-| 실험 | 모델 / 접근 | 데이터 | Val mAP75–95 | Kaggle |
-| --- | --- | --- | ---: | ---: |
-| EXP-008 | YOLO11s | DATA-V1 | 0.9900 | 0.69831 |
-| EXP-010 | YOLO11s + ResNet18 분류 | DATA-V1 | 0.9870 | 0.74740 |
-| EXP-102 | SSDLite320 독립 재현 | DATA-V1 | 0.8358 | — |
-| EXP-104 | SSDLite320 + 합성 데이터 | DATA-V2.1 + AUG150 | 0.8348 | — |
-| EXP-201 | Faster R-CNN | DATA-V1 | 0.9704 | — |
-| EXP-021 | YOLO11s + ResNet18 | DATA-V1+V3 | 0.9898 | 대기 |
-| EXP-302 | Cascade R-CNN | DATA-V2 | 0.9777 | — |
-| EXP-303 | Cascade R-CNN | DATA-V2 | 0.9671 | — |
-
-위 표는 [실험 로그](experiments/log.csv)에 기록된 대표 사례이며 독립 재검증한 결과나 최종 순위가 아닙니다. EXP-301은 검증 이미지 35장 및 데이터 버전 미확인 기록이므로 표준 val 비교에서 제외했습니다. EXP-104의 동일 제출 후처리 val 점수는 0.8262로 별도 기록되어 있습니다.
-
-</details>
-
-- 현재 최고점: **EXP-068 (Kaggle Public 1.0)** — YOLO11s 탐지기(AI Hub 조합 사진으로 미세조정) + ResNet18 74종 분류기 + 좌우 뒤집기 TTA·박스 치우침 보정. [재현 기록](docs/reproducibility/EXP-068/README.md)에서 main 코드와 공유 가중치로 제출 CSV가 바이트 단위까지 같게 나오는 것을 확인했습니다.
-  - 주의: 추가한 AI Hub 조합 사진에 대회 사진과 같은 트레이에서 찍은 사진이 섞여 있어, 1.0은 실제 환경 성능으로 볼 수 없습니다. 조합 데이터 이전 최고점은 EXP-062 (0.96484)입니다. [보고서](experiments/aihub_combo_report.md)
-- 최종 제출 2개는 Private 공개 전에 팀에서 정합니다.
-- 실험마다 데이터 버전·seed·환경·평가 조건을 기록하며, 실패한 실험도 보존합니다.
-- Kaggle 제출은 팀 단위 하루 10회로 관리하고 제출 전 팀 채널에 공유합니다.
-
-[전체 실험 로그](experiments/log.csv) · [실험 작성 규칙](experiments/README.md) · [제출 파일](submissions/)
+| 팀원 | 역할 | 담당 | GitHub |
+| --- | --- | --- | --- |
+| 김동연 | PM | 일정 · 회의 · 보고서 · 제출 관리 | [@spy630-ux](https://github.com/spy630-ux) |
+| 전한길 | Data Engineer | EDA · 라벨 변환 · 데이터 분할 | [@hangil-jeon](https://github.com/hangil-jeon) |
+| 박삼호 | Model Architect | 모델 선정 · 학습 파이프라인 | [@Consecration-creator](https://github.com/Consecration-creator) |
+| 김동현 | Experimentation Lead | 하이퍼파라미터 · 증강 실험 · 기록 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
+| 고나연 | Inference & Submission | 추론 · NMS/threshold · 제출 검증 · 오류 분석 | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
 
 ## 시작하기
+
+<details>
+<summary>환경 설정, 대회 데이터 준비 및 모델별 실행 방법</summary>
 
 ### 1. 환경 설정
 
@@ -247,35 +165,10 @@ git switch main
 
 </details>
 
-## 저장소 구조
-
-```text
-AI_16_Part2/
-├── assets/        # 의약품 정보 및 정적 리소스
-├── datasets/      # 데이터 버전 인덱스 · 검수 기록
-├── docs/          # 기술 및 협업 안내
-├── experiments/   # 실험 로그 · 결과 · 시각 자료
-├── splits/        # 표준 분할 · 클래스 매핑
-├── src/
-│   ├── s01_data/      # 데이터 다운로드 · 정제 · 분할
-│   ├── s02_data_aug/  # 데이터 증강 · 합성 · QC
-│   ├── s03_models/    # 모델 정의 · 학습
-│   ├── s04_evaluation/# 평가 · 검증
-│   ├── s05_inference/ # 추론 · 제출
-│   ├── s06_deployment/# ONNX 변환
-│   └── s07_drug_db/   # 의약품 정보 수집 · 가공
-├── submissions/   # Kaggle 제출 CSV
-├── CONTRIBUTING.md
-├── NOTI_TODAY.md  # 팀 진행 현황판
-├── requirements.txt
-└── README.md
-```
-
-[폴더별 상세 역할 및 이전 경로 안내](docs/repository-structure.md)
-
-`data/`, 학습 가중치(`*.pt` 등), `runs/`는 GitHub에 올리지 않습니다. 원칙은 [.gitignore](.gitignore) 및 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+</details>
 
 ## Android 앱
+
 
 Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다. 현재 모델 성능 개선을 우선하기 위해 앱 소스·모델·빌드 설정은 [`feat/android-app`](https://github.com/spy630-ux/AI_16_Part2/tree/feat/android-app) 브랜치에 보존하고 별도로 개발합니다.
 
@@ -285,32 +178,7 @@ Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 
 
 [Android 상세 설명](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/android/README.md) · [보존된 Android APK workflow](https://github.com/spy630-ux/AI_16_Part2/blob/feat/android-app/.github/workflows/android.yml)
 
-## 팀원 및 역할
 
-| 팀원 | 역할 | 담당 | GitHub |
-| --- | --- | --- | --- |
-| 김동연 | PM | 일정 · 회의 · 보고서 · 제출 관리 | [@spy630-ux](https://github.com/spy630-ux) |
-| 전한길 | Data Engineer | EDA · 라벨 변환 · 데이터 분할 | [@hangil-jeon](https://github.com/hangil-jeon) |
-| 박삼호 | Model Architect | 모델 선정 · 학습 파이프라인 | [@Consecration-creator](https://github.com/Consecration-creator) |
-| 김동현 | Experimentation Lead | 하이퍼파라미터 · 증강 실험 · 기록 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
-| 고나연 | Inference & Submission | 추론 · NMS/threshold · 제출 검증 · 오류 분석 | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
+## 프로젝트 문서
 
-## 협업 규칙
-
-- 최신 main을 기준으로 브랜치를 생성하고 PR을 통해 병합합니다. 팀 규칙은 다른 팀원 1명 이상 리뷰입니다.
-- 브랜치: `영역/작업명` (예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`).
-- 커밋: `type(scope): 변경 목적` (예: `feat(data): 라벨을 YOLO 형식으로 변환`).
-- 공통 코드는 `src/`로 관리합니다.
-- 변경 내용, 검증 기록, 미확인 사항은 PR에 남깁니다.
-
-[상세 기여 가이드](CONTRIBUTING.md) · [PR 템플릿](.github/pull_request_template.md)
-
----
-
-<div align="center">
-
-**Health Eat · AI 16기 Part 2 · Team 02**
-
-으쌰 으쌰!
-
-</div>
+[데이터 버전](datasets/README.md) · [저장소 구조](docs/repository-structure.md) · [협업 규칙](CONTRIBUTING.md) · [진행 기록](NOTI_TODAY.md) · [팀 Notion](https://app.notion.com/p/173ec96f44898336b148018951983a11)

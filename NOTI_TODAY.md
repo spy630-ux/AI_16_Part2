@@ -1,3 +1,15 @@
+# Health Eat | 2026.12.21 제출 준비
+
+[팀 보고서](docs/Health_Eat_Report.pdf) · [재현 절차](README.md) · [실험 기록](experiments/experiments_summary.md)
+
+- [#74](https://github.com/spy630-ux/AI_16_Part2/pull/74) 병합 완료. EXP-068 재현 기록과 EXP-069 제외 재학습 결과를 반영했습니다.
+- [#75 독립 감사](experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)에서 파일 동일성, 유사 촬영 환경 추정, 검증 한계를 확인할 수 있습니다.
+- 12월 22일 17:59 Kaggle 마감, 18:00 Private 공개 예정, 19:00 GitHub 링크와 PDF 제출 마감입니다. 평가자 계정의 가중치·일지 열람 권한을 확인하세요.
+- 12월 23일 발표가 진행되며 개인 협업일지는 당일 23:50까지 제출합니다.
+
+<details>
+<summary>12월 11일 운영 기록 (과거 시점)</summary>
+
 # Health Eat | TODAY
 
 **2026.12.11 · 15:45 KST 기준**
@@ -62,5 +74,7 @@
 - `assets/02_notices/overview.webp`, `assets/02_notices/roadmap.webp`, `assets/02_notices/experiment-status.webp`는 파일명과 경로를 유지하고 이미지 내용만 교체합니다.
 - 기준일·시간 및 상세 근거를 같은 시점으로 갱신합니다. 자동 동기화되는 문서는 아닙니다.
 - PR을 통해 리뷰받고 병합합니다.
+
+</details>
 
 </details>
