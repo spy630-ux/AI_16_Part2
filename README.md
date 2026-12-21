@@ -154,7 +154,9 @@ git push -u origin HEAD
 
 </details>
 
-- 최종 모델 및 최종 점수: **미확정**
+- 현재 최고점: **EXP-068 (Kaggle Public 1.0)** — YOLO11s 탐지기(AI Hub 조합 사진으로 미세조정) + ResNet18 74종 분류기 + 좌우 뒤집기 TTA·박스 치우침 보정. [재현 기록](docs/reproducibility/EXP-068/README.md)에서 main 코드와 공유 가중치로 제출 CSV가 바이트 단위까지 같게 나오는 것을 확인했습니다.
+  - 주의: 추가한 AI Hub 조합 사진에 대회 사진과 같은 트레이에서 찍은 사진이 섞여 있어, 1.0은 실제 환경 성능으로 볼 수 없습니다. 조합 데이터 이전 최고점은 EXP-062 (0.96484)입니다. [보고서](experiments/aihub_combo_report.md)
+- 최종 제출 2개는 Private 공개 전에 팀에서 정합니다.
 - 실험마다 데이터 버전·seed·환경·평가 조건을 기록하며, 실패한 실험도 보존합니다.
 - Kaggle 제출은 팀 단위 하루 10회로 관리하고 제출 전 팀 채널에 공유합니다.
 
@@ -213,6 +215,7 @@ python src/s01_data/make_coco_splits.py
 | YOLO 테스트 예측 | [predict_yolo_test.py](src/s05_inference/predict_yolo_test.py) |
 | SSD 검증 예측 | [eval_val_submission.py](src/s04_evaluation/eval_val_submission.py) |
 | 제출 CSV 생성 | [make_submission.py](src/s05_inference/make_submission.py) |
+| **EXP-068 (현재 최고점) 제출 CSV** | [make_068.py](src/s05_inference/make_068.py) · [재현 기록](docs/reproducibility/EXP-068/README.md) |
 | ONNX 변환 | [export_ssdlite_onnx.py](src/s06_deployment/export_ssdlite_onnx.py) |
 
 모델별 환경과 인자가 다르므로 각 스크립트 및 해당 EXP 기록을 확인합니다.
