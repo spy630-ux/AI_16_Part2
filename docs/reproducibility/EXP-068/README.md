@@ -71,6 +71,8 @@ python src/s05_inference/make_068.py <repo 절대경로> <EXP-068_det_best.pt> <
 - 필요한 데이터: `data/test_images/` 842장, val 34장, `data/ood18_crops_color/`, `data/combo_crops/` (분류기 클래스 목록을 폴더 이름에서 읽습니다)
 - 출력 경로를 `submissions/` 밖으로 잡아야 기존 제출 파일을 덮어쓰지 않습니다.
 
+- 입력 위치는 `data/test_images/*.png`, `data/train_images/`, `data/splits/val.json`, `splits/class_map.csv`입니다. 두 crop 디렉터리의 K-code 하위 폴더가 클래스 순서를 결정합니다. [단일 crop 준비](../../../experiments/aihub_ood_classes.md)와 [조합 crop 준비](../../../experiments/aihub_combo_report.md)를 참고하세요.
+
 ### 6.2 처음부터 학습하기
 
 [experiments/aihub_combo_report.md](../../../experiments/aihub_combo_report.md)의 "8. 재현 방법" 1~8단계를 따릅니다. 순서만 적으면 다음과 같습니다.
@@ -96,7 +98,7 @@ python src/s05_inference/make_068.py <repo 절대경로> <EXP-068_det_best.pt> <
 | 파일 SHA256 | `f60c23b0…88a1` | `f60c23b0…88a1` |
 | 실행 시간 | — | 120초 |
 
-val에서 잰 박스 치우침(x, y, w, h)은 `[-0.21, -0.15, -0.77, -0.78]` px로, 원본 실행과 같습니다.
+val에서 잰 박스 테두리 보정값(x1, y1, x2, y2)은 `[-0.21, -0.15, -0.77, -0.78]` px로, 원본 실행과 같습니다.
 
 ## 8. 실행 환경
 
@@ -112,13 +114,24 @@ val에서 잰 박스 치우침(x, y, w, h)은 `[-0.21, -0.15, -0.77, -0.78]` px�
 
 전체 패키지: [EXP-068_requirements_freeze.txt](EXP-068_requirements_freeze.txt)
 
-## 9. 한계 (점수 해석 주의)
+## 9. 제출 파일 비교
 
-EXP-068은 재현은 되지만, **1.0을 실제 환경 성능으로 볼 수는 없습니다.**
+저장소 루트에서 [검사 스크립트](verify_submission.py)를 실행합니다. 인자를 생략하면 저장소 제출본을 확인하고, 파일을 지정하면 재생성한 파일을 검사합니다.
 
-- 추가한 AI Hub 조합 사진 중에는 대회 사진과 **같은 트레이에서 알약 1개만 바꿔 찍은 사진**이 있습니다. pHash와 임베딩 유사도로 찾았고, 상위 쌍을 눈으로 확인했습니다.
-  - 대회 train 196장 중 128장, val 34장 중 24장에 이런 쌍이 있습니다.
-  - 그래서 val 점수(mAP50-95 0.997)도 부풀려져 있습니다.
-- test도 같은 원천에서 나온 것으로 보입니다. 알약 crop 비교에서 test 842장 중 373장에 같은 촬영 세션의 알약이 있었습니다.
-- 라벨 섞기 검사와 Grad-CAM으로는, 모델이 배경이 아닌 알약 자체를 보고 판단한다는 것까지 확인했습니다. 자세한 내용은 [aihub_combo_report.md](../../../experiments/aihub_combo_report.md) 4.1절에 있습니다.
-- 조합 데이터를 넣기 전 마지막 점수는 EXP-062의 0.96484입니다.
+```bash
+python docs/reproducibility/EXP-068/verify_submission.py
+python docs/reproducibility/EXP-068/verify_submission.py reproduced_068.csv
+```
+
+| 줄바꿈 | SHA256 |
+| --- | --- |
+| GitHub 원본 LF | `013aaa8ea58ef58c79621a842f026a385e304e23a6f5a224e5b77383a2d4c42e` |
+| 같은 내용의 CRLF 변환본 | `f60c23b0a194e32523f68915159d4c01494d0cb896a5174714504471052c88a1` |
+
+7절의 바이트 일치는 당시 로컬 비교 기록입니다. 검사 스크립트는 원시 해시를 출력하고 CRLF를 LF로 통일한 뒤 저장소 기준 해시와 비교합니다. 파일을 수정하지 않습니다. 소수점 표기나 행 순서가 달라도 실패하므로 차이가 있으면 실행 환경과 출력값을 확인하세요.
+
+## 10. 결과 해석
+
+- 조합 데이터 추가 전 EXP-062의 Public은 0.96484입니다. EXP-068의 Public 1.00000만으로 새로운 촬영 환경의 성능을 예측하기는 어렵습니다.
+- [독립 감사](../../../experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)의 파일명·해밍거리 규칙에서 train 128/196장과 val 24/34장에 같은 트레이로 추정되는 후보가 있었습니다. 실제 촬영 세션과 원 학습 목록의 동일성은 확인하지 못했습니다.
+- [알약 단위 분석](../../../experiments/aihub_combo_report.md)에서 test 842장 중 373장에 32×32 컬러 평균 절대 차이가 1.0 미만인 조합 crop이 하나 이상 있었습니다. 라벨 순열과 Grad-CAM은 알약 영역 활용을 시사하지만 배경과 유사 샘플의 영향은 남을 수 있습니다.
