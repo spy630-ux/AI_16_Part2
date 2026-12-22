@@ -13,6 +13,10 @@
 | 제출 파일 | 842장 · 예측 박스 3,424개 × 상위 3종 = 10,272행 |
 | 재현 범위 | 공유 가중치로 제출 CSV 재생성 확인 [#74](https://github.com/spy630-ux/AI_16_Part2/pull/74) |
 
+![EXP-068 예측 예시: test 사진 2장에 표시한 알약 위치와 종류](experiments/figures/exp068_test_example.jpg)
+
+*EXP-068이 test 사진 2장(787번, 82번)에서 찾은 알약입니다. 숫자는 탐지 확신과 분류 확률을 곱한 점수입니다.*
+
 > 교육용 프로토타입입니다. Public 점수는 대회 평가 범위에 한정되며 실제 복약 판단에 사용할 수 없습니다.
 
 ## EXP-068 재현
@@ -29,8 +33,17 @@ python docs/reproducibility/EXP-068/verify_submission.py
 
 1. [실행 환경](docs/reproducibility/EXP-068/EXP-068_requirements_freeze.txt)과 [재현 명세](docs/reproducibility/EXP-068/README.md)를 확인합니다. 기록된 환경은 Windows 11, Python 3.12.10, RTX 5070입니다.
 2. [공유 가중치 2개](https://drive.google.com/drive/folders/1UInX-5pRKFzVo03-rGsDZXOi9P5-hOT3)를 루트에 두고 [SHA256](docs/reproducibility/EXP-068/EXP-068_weights_sha256.txt)을 확인합니다.
-3. 대회 test 842장, 표준 val 34장 및 라벨, 외부 crop의 클래스 폴더를 준비합니다. [대회 데이터 준비](#시작하기)와 [외부 데이터 처리](experiments/aihub_combo_report.md)를 참고하세요.
-4. 다음 PowerShell 명령으로 새 파일을 생성하고 검증합니다. 기존 제출 파일은 그대로 둡니다.
+3. 아래 [시작하기](#시작하기)의 2~3번을 따라 대회 데이터를 받고 변환합니다. test 842장과 표준 val 34장을 사용합니다.
+4. 클래스 이름으로 된 빈 폴더를 만듭니다. 추론은 폴더 이름만 읽으므로 **AI Hub 데이터를 받지 않아도 됩니다.**
+
+```powershell
+# 클래스 목록용 빈 폴더 만들기 (외부 crop 사진은 필요 없습니다)
+New-Item -ItemType Directory -Force data/ood18_crops_color | Out-Null
+Import-Csv docs/reproducibility/EXP-068/combo_crops_counts.csv | Where-Object K_code -like "K-*" |
+  ForEach-Object { New-Item -ItemType Directory -Force "data/combo_crops/$($_.K_code)" | Out-Null }
+```
+
+5. 새 제출 파일을 만들고 검증합니다. 기존 제출 파일은 그대로 둡니다.
 
 ```powershell
 $root = (Get-Location).Path
@@ -62,7 +75,7 @@ if ($LASTEXITCODE -eq 0) { python docs/reproducibility/EXP-068/verify_submission
 
 - [DATA-V2](datasets/DATA-V2/README.md)의 학습 196장과 검증 34장을 사용했습니다. 검증셋에는 추가 18종이 없고 박스 보정에도 사용하므로 독립적인 74종 평가에는 한계가 있습니다.
 - [신규 클래스 후보](experiments/aihub_ood_classes.md)는 test 이미지의 각인과 모양을 관찰해 선정했습니다. 팀 기록상 test 라벨은 학습에 사용하지 않았습니다. AI Hub 조합 데이터는 TS/TL 1, 3–8을 사용했고 금지 파일 `TS_2_조합.zip`, `TL_2_조합.zip`은 제외했습니다.
-- [독립 감사](experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)에서 train·val과 재구축 조합 이미지 2,374,290쌍의 파일 및 RGB 완전 일치는 0건으로 보고됐습니다. 원 학습 목록과의 동일성 및 실제 촬영 세션은 미확인입니다.
+- [독립 감사](experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)에서 train·val과 재구축 조합 이미지 2,374,290쌍의 파일 및 RGB 완전 일치는 0건이었습니다. EXP-068의 원본 학습 목록 10,323장으로 다시 비교한 결과도 0건입니다. 실제 촬영 세션은 미확인입니다.
 - [EXP-069](experiments/aihub_combo_report.md)는 EXP-062 예측으로 평가 조합을 추정했습니다. 사진 수도 10,323장에서 4,843장으로 줄어 Public 차이 0.00414를 유사 조합만의 영향으로 해석하기 어렵습니다.
 
 ## 팀원 및 개인 협업일지
@@ -94,10 +107,10 @@ pip install -r requirements.txt
 
 ### 2. 데이터 준비
 
-1. 팀 Notion에 안내된 Drive에서 `train_data.zip`, `test_images.zip`을 받습니다.
-2. 프로젝트 루트의 `data/`에 압축을 해제합니다.
+1. [Kaggle 대회 페이지](https://www.kaggle.com/competitions/ai-16-object-detection/data)에서 데이터를 받습니다. 비공개 대회이므로 참가한 Kaggle 계정으로 로그인해야 열립니다.
+2. 압축을 풀어 아래 구조가 되도록 프로젝트 루트의 `data/`에 넣습니다.
 3. `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
-4. Colab 등 Drive 사용이 어려운 환경에서는 `python src/s01_data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/s01_data/convert_labels.py --data <받은 경로>`에 전달합니다.
+4. Colab 등에서는 `python src/s01_data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/s01_data/convert_labels.py --data <받은 경로>`에 전달합니다.
 
 ```text
 data/

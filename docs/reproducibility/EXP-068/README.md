@@ -68,10 +68,17 @@ epoch별 결과: [EXP-068_detector_results.csv](EXP-068_detector_results.csv) (�
 python src/s05_inference/make_068.py <repo 절대경로> <EXP-068_det_best.pt> <EXP-068_resnet18_combo.pt> <출력 CSV>
 ```
 
-- 필요한 데이터: `data/test_images/` 842장, val 34장, `data/ood18_crops_color/`, `data/combo_crops/` (분류기 클래스 목록을 폴더 이름에서 읽습니다)
+- 필요한 데이터: `data/test_images/` 842장, val 34장, `data/ood18_crops_color/`, `data/combo_crops/` (분류기 클래스 목록을 폴더 이름에서만 읽으므로 빈 폴더여도 됩니다)
 - 출력 경로를 `submissions/` 밖으로 잡아야 기존 제출 파일을 덮어쓰지 않습니다.
 
-- 입력 위치는 `data/test_images/*.png`, `data/train_images/`, `data/splits/val.json`, `splits/class_map.csv`입니다. 두 crop 디렉터리의 K-code 하위 폴더가 클래스 순서를 결정합니다. [단일 crop 준비](../../../experiments/aihub_ood_classes.md)와 [조합 crop 준비](../../../experiments/aihub_combo_report.md)를 참고하세요.
+- 입력 위치는 `data/test_images/*.png`, `data/train_images/`, `data/splits/val.json`, `splits/class_map.csv`입니다. 두 crop 디렉터리의 K-code 하위 폴더가 클래스 순서를 결정합니다. 추론만 할 때는 다음 명령으로 빈 폴더를 만들면 됩니다.
+
+```powershell
+# 클래스 목록용 빈 폴더 만들기 (외부 crop 사진은 필요 없습니다)
+New-Item -ItemType Directory -Force data/ood18_crops_color | Out-Null
+Import-Csv docs/reproducibility/EXP-068/combo_crops_counts.csv | Where-Object K_code -like "K-*" |
+  ForEach-Object { New-Item -ItemType Directory -Force "data/combo_crops/$($_.K_code)" | Out-Null }
+```
 
 ### 6.2 처음부터 학습하기
 
@@ -133,5 +140,5 @@ python docs/reproducibility/EXP-068/verify_submission.py reproduced_068.csv
 ## 10. 결과 해석
 
 - 조합 데이터 추가 전 EXP-062의 Public은 0.96484입니다. EXP-068의 Public 1.00000만으로 새로운 촬영 환경의 성능을 예측하기는 어렵습니다.
-- [독립 감사](../../../experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)의 파일명·해밍거리 규칙에서 train 128/196장과 val 24/34장에 같은 트레이로 추정되는 후보가 있었습니다. 실제 촬영 세션과 원 학습 목록의 동일성은 확인하지 못했습니다.
+- [독립 감사](../../../experiments/exp068_dupcheck/PHASE5_FINAL_REPORT.md)의 파일명·해밍거리 규칙에서 train 128/196장과 val 24/34장에 같은 트레이로 추정되는 후보가 있었습니다. 원본 학습 목록 10,323장으로 다시 비교해도 파일·RGB 완전 일치는 0건이었습니다. 실제 촬영 세션은 확인하지 못했습니다.
 - [알약 단위 분석](../../../experiments/aihub_combo_report.md)에서 test 842장 중 373장에 32×32 컬러 평균 절대 차이가 1.0 미만인 조합 crop이 하나 이상 있었습니다. 라벨 순열과 Grad-CAM은 알약 영역 활용을 시사하지만 배경과 유사 샘플의 영향은 남을 수 있습니다.
