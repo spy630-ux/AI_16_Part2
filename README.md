@@ -4,7 +4,7 @@
 
 한 장의 사진에서 최대 4개 알약의 위치와 종류를 찾습니다. YOLO11s가 알약의 위치를 찾고 ResNet18이 각 영역을 74종으로 분류합니다. 대회 지표는 **mAP@[0.75:0.95]**입니다.
 
-**[팀 보고서 PDF](docs/Health_Eat_Report.pdf)** · [PDF 다운로드](docs/Health_Eat_Report.pdf?raw=true) · [최고점 재현 명세](docs/reproducibility/EXP-068/README.md) · [제출 CSV](submissions/EXP-068_cls3.csv) · [개인 협업일지](https://app.notion.com/p/42cec96f448981a2af14dc80f066fb6f)
+**[팀 보고서 PDF](docs/Health_Eat_Report.pdf)** · [PDF 다운로드](docs/Health_Eat_Report.pdf?raw=true) · [최고점 재현 명세](docs/reproducibility/EXP-068/README.md) · [제출 CSV](submissions/EXP-068_cls3.csv) · [개인 협업일지](https://dongyeonkim.notion.site/42cec96f448981a2af14dc80f066fb6f)
 
 | 12월 21일 기준 | 결과 |
 | --- | --- |
@@ -67,7 +67,7 @@ if ($LASTEXITCODE -eq 0) { python docs/reproducibility/EXP-068/verify_submission
 
 ## 팀원 및 개인 협업일지
 
-[개인 협업일지 전체 보기](https://app.notion.com/p/42cec96f448981a2af14dc80f066fb6f)에서 **제출자**를 기준으로 팀원별 기록을 확인할 수 있습니다. Notion 및 공유 드라이브는 접근 권한이 필요할 수 있습니다.
+[개인 협업일지 전체 보기](https://dongyeonkim.notion.site/42cec96f448981a2af14dc80f066fb6f)에서 **제출자**를 기준으로 팀원별 기록을 확인할 수 있습니다. Notion 및 공유 드라이브는 접근 권한이 필요할 수 있습니다.
 
 | 팀원 | 역할 | 담당 | GitHub |
 | --- | --- | --- | --- |
@@ -181,4 +181,4 @@ Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 
 
 ## 프로젝트 문서
 
-[데이터 버전](datasets/README.md) · [저장소 구조](docs/repository-structure.md) · [협업 규칙](CONTRIBUTING.md) · [진행 기록](NOTI_TODAY.md) · [팀 Notion](https://app.notion.com/p/173ec96f44898336b148018951983a11)
+[데이터 버전](datasets/README.md) · [저장소 구조](docs/repository-structure.md) · [협업 규칙](CONTRIBUTING.md) · [진행 기록](NOTI_TODAY.md) · [팀 Notion](https://dongyeonkim.notion.site/173ec96f44898336b148018951983a11)
