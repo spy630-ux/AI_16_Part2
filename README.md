@@ -6,7 +6,7 @@
 
 **[팀 보고서 PDF](docs/Health_Eat_Report.pdf)** · [PDF 다운로드](docs/Health_Eat_Report.pdf?raw=true) · [최고점 재현 명세](docs/reproducibility/EXP-068/README.md) · [제출 CSV](submissions/EXP-068_cls3.csv) · [개인 협업일지](https://dongyeonkim.notion.site/42cec96f448981a2af14dc80f066fb6f)
 
-| 12월 21일 기준 | 결과 |
+| 12월 22일 기준 | 결과 |
 | --- | --- |
 | Kaggle Public 최고점 | **EXP-068 · 1.00000** |
 | Kaggle Private | 12월 22일 18시 공개 예정 |
