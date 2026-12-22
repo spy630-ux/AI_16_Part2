@@ -16,7 +16,7 @@
 
 오늘의 중심은 **학습 데이터 재정비 및 클래스 확장**입니다. 새 데이터와 분류기 개선, 검출기 학습을 병렬로 진행하고 있습니다. 최종 모델은 미선정입니다.
 
-[프로젝트 소개](README.md) · [팀 Notion](https://app.notion.com/p/173ec96f44898336b148018951983a11) · [실험 로그](experiments/log.csv)
+[프로젝트 소개](README.md) · [팀 Notion](https://dongyeonkim.notion.site/173ec96f44898336b148018951983a11) · [실험 로그](experiments/log.csv)
 
 ![학습 데이터 재정비 — 오늘의 우선순위](assets/02_notices/overview.webp)
 

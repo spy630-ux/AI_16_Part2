@@ -1,6 +1,6 @@
-# AI Hub 경구약제조합 데이터 적용 보고서 (EXP-062 ~ EXP-068)
+# AI Hub 경구약제조합 데이터 적용 보고서 (EXP-062 ~ EXP-069)
 
-작성일: 2026-12-16 · 작성: 김동현
+작성일: 2026-12-16 (EXP-069 반영: 2026-12-22) · 작성: 김동현
 
 ## 1. 요약
 
@@ -9,6 +9,7 @@
   - 분류기만 바꿨을 때(066) +0.020이 올랐습니다.
   - 탐지기까지 바꾸자(068) 1.0이 되었습니다.
 - test와 같은 사진, 같은 알약 조합은 학습 데이터에 없음을 확인했습니다. test 라벨은 사용하지 않았습니다.
+- 평가 조합과 약 1개만 다른 조합 사진 5,480장을 빼고 다시 학습한 EXP-069는 **0.99586**이었습니다(4.1 참고).
 
 ## 2. 0.96...에서 막힌 이유
 
@@ -145,14 +146,14 @@ EXP-050B부터 065까지는 0.962~0.965 사이에서 더 오르지 않았습니�
    | test (EXP-062 예측) | 842 | 0 | 0 | 776 (92%) |
 
    - 대회는 조합 번호가 완전히 같은 사진을 피해서 골랐습니다. 그래서 조합 번호만 보면 겹침이 없습니다.
-   - 하지만 AI Hub는 한 트레이에서 알약을 하나씩 바꿔 가며 찍었습니다. 그래서 "약 1개만 다른 조합"이 사실상 같은 촬영 세션입니다. 평가 사진 거의 전부에 이런 조합 사진이 있습니다.
+   - 하지만 AI Hub는 한 트레이에서 알약을 하나씩 바꿔 가며 찍었습니다. 그래서 "약 1개만 다른 조합"이 같은 촬영 세션으로 추정됩니다. 평가 사진 거의 전부에 이런 조합 사진이 있습니다.
 
 6. **leave-combo-out 재학습 (EXP-069)** (`src/s01_data/combo/make_lco.py`)
    - 평가 사진(train·val·test 예측)과 약 1개만 다른 조합, 즉 같은 촬영 세션으로 보이는 조합 사진을 학습에서 모두 뺐습니다.
    - 조합 사진 10,323장 -> 4,843장 (5,480장 제외), 분류기 crop 23,588개 -> 6,852개.
    - 나머지 설정은 EXP-068과 같습니다. 탐지기는 EXP-038에서 이어서 12 epoch, 분류기는 6 epoch, 추론은 `make_068.py`입니다.
 
-   | 항목 | EXP-068 | EXP-069 (같은 세션 조합 제외) |
+   | 항목 | EXP-068 | EXP-069 (같은 세션 추정 조합 제외) |
    |---|---|---|
    | 학습에 쓴 조합 사진 | 10,323장 | 4,843장 |
    | 탐지기 val mAP50-95 | 0.997 | 0.989 |
@@ -160,7 +161,7 @@ EXP-050B부터 065까지는 0.962~0.965 사이에서 더 오르지 않았습니�
    | Kaggle Public | 1.00000 | **0.99586** |
 
    - 두 제출 파일을 비교하면, 확신 0.3 이상 박스 3,229개의 1순위 종류가 모두 같았습니다. 박스 겹침(IoU) 중앙값은 0.985입니다.
-   - **결론:** 같은 세션 사진을 빼도 점수는 1.0에서 0.996으로 0.004만 내려갔고, 0.96대로 돌아가지 않았습니다. 따라서 1.0의 대부분은 같은 세션 사진을 외운 결과가 아니라, 실제 촬영 조건의 사진으로 학습해 Domain Gap이 줄어든 효과로 봅니다.
+   - **결론:** 같은 세션으로 추정되는 사진을 빼도 점수는 1.0에서 0.996으로 0.004만 내려갔고, 0.96대로 돌아가지 않았습니다. 따라서 1.0의 대부분은 같은 세션 사진을 외운 결과가 아니라, 실제 촬영 조건의 사진으로 학습해 Domain Gap이 줄어든 효과로 봅니다.
    - 남은 0.004에는 같은 세션 사진의 효과와 학습 사진이 절반 이하로 줄어든 효과가 섞여 있어 둘을 나누지 못했습니다.
    - test 조합은 EXP-062 예측으로 추정했으므로, 예측이 틀린 사진의 같은 세션 조합은 남아 있을 수 있습니다.
    - Public 리더보드 점수이므로 Private 점수는 다를 수 있습니다.
@@ -178,6 +179,7 @@ EXP-050B부터 065까지는 0.962~0.965 사이에서 더 오르지 않았습니�
 | **066** | 조합 crop으로 분류기 재학습 | 062와 같음 | 조합 분류기 | **0.98487** |
 | 067 | 066과 기존 분류기 점수 반반 | 062와 같음 | 반반 | 제출 안 함 |
 | **068** | 조합 사진으로 탐지기 재학습 + 좌우 뒤집기 TTA + 보정 | 새 탐지기 | 조합 분류기 | **1.0** |
+| 069 | 누수 확인용: 평가 조합과 비슷한 조합 사진을 빼고 068과 같은 설정으로 재학습 | 제외 재학습 탐지기 | 제외 재학습 분류기 | 0.99586 |
 
 ### 5.1 실험별 해석
 
@@ -186,6 +188,7 @@ EXP-050B부터 065까지는 0.962~0.965 사이에서 더 오르지 않았습니�
 - **064·065:** 합성 사진 분류기가 C77, MG 등 32개 박스를 맞게 고쳤지만, 점수 차이는 거의 없었습니다.
 - **066:** 확신 박스 103개의 종류가 바뀌었고, 확인한 것은 모두 각인과 일치했습니다. 18종 분류가 주된 병목이었다는 것이 드러났습니다.
 - **068:** 남은 문제였던 박스 정밀도가 풀렸습니다.
+- **069:** 점수를 올리려는 실험이 아니라 누수를 확인하는 실험입니다. 068보다 0.00414 낮았습니다. 학습 사진도 10,323장에서 4,843장으로 줄어서, 이 차이를 비슷한 조합만의 영향으로 보기는 어렵습니다.
 
 ### 5.2 EXP-066에서 바뀐 종류 (050B 대비, 확신 0.5 이상 박스)
 
@@ -285,6 +288,10 @@ val 박스 점수 (클래스 구분 없음, 34장)
 | 9. Label Permutation Test | `python src/s04_evaluation/leakage/permutation_test.py . <038 best.pt> <base.pt> <resnet18_combo.pt> <out>` | `permutation_test.csv`, `resnet18_permuted.pt` (약 15분) |
 | 10. Grad-CAM | `python src/s04_evaluation/leakage/gradcam.py . <base.pt> <resnet18_combo.pt> submissions/EXP-062_cls3.csv submissions/EXP-066_cls3.csv <out> <resnet18_permuted.pt>` | `gradcam_changed.jpg`, `gradcam_val.jpg`, `gradcam_val.csv` |
 | 11. 알약 crop 비교 | `python -I src/s04_evaluation/leakage/crop_overlap.py . submissions/EXP-068_cls3.csv <out>` | `crop_overlap_summary.csv`, `crop_closest_*.jpg` |
+| 12. 평가 조합 목록 | `python src/s04_evaluation/leakage/meta_match.py <train_base.txt> data/yolo/images/val data/combo/train_combo.txt submissions/EXP-062_cls3.csv <out>` | `meta_match.csv`, `eval_combos.csv` |
+| 13. 비슷한 조합 제외 | `python src/s01_data/combo/make_lco.py data/combo/train_combo.txt data/combo_crops <out>/eval_combos.csv` | `train_combo_lco.txt` (4,843장), `data/combo_crops_lco/` |
+| 14. 제외 재학습 | 7단계에 `train_combo_lco.txt`를 넣고(`<runs>`는 068과 다른 폴더), 5단계 명령 끝에 `data/combo_crops_lco`를 붙입니다 | `det_combo/weights/best.pt`, `resnet18_combo_lco.pt` |
+| 15. EXP-069 | 8단계 명령에 14단계 가중치 2개를 넣고 끝에 `data/combo_crops_lco`를 붙입니다 | `EXP-069_cls3.csv` |
 
 - EXP-062·063은 `src/s05_inference/make_boxfix.py`, EXP-064·067은 `src/s05_inference/ens_cls.py`로 만들었습니다.
 - val 박스 비교(6.1 표)는 `src/s04_evaluation/robustness/box_ens.py`, 치우침 보정 확인(6.2)은 `box_bias.py`입니다.
@@ -292,6 +299,6 @@ val 박스 점수 (클래스 구분 없음, 34장)
 
 ## 9. 증빙
 
-- 제출 파일: `submissions/EXP-066_cls3.csv`, `submissions/EXP-068_cls3.csv`
+- 제출 파일: `submissions/EXP-066_cls3.csv`, `submissions/EXP-068_cls3.csv`, `submissions/EXP-069_cls3.csv`
 - 그림: `experiments/figures/aihub_combo/`
-- 실험 기록: `experiments/log.csv` (EXP-062 ~ EXP-068)
+- 실험 기록: `experiments/log.csv` (EXP-062 ~ EXP-069)
